@@ -1,0 +1,10 @@
+{
+  "career": "doctor",
+  "level": 2,
+  "kind": "sell",
+  "item": "vivisection:immunosuppressant",
+  "count": 1,
+  "emeralds": 8,
+  "maxUses": 10,
+  "experience": 2
+}

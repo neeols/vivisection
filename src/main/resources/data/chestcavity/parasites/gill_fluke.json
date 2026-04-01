@@ -1,0 +1,17 @@
+{
+  "host_tags": [
+    "chestcavity:respiratory",
+    "chestcavity:aquatic"
+  ],
+  "infection_source_tags": [
+    "chestcavity:rotten_food",
+    "chestcavity:raw_fish"
+  ],
+  "move_interval": 200,
+  "per_host_limit": 1,
+  "score_modifiers": [
+    {"id":"chestcavity:water_breath","value":"-.5"},
+    {"id":"chestcavity:breath_recovery","value":"-.25"},
+    {"id":"chestcavity:swim_speed","value":"-.25"}
+  ]
+}

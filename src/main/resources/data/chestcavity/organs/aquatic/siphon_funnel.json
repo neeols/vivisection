@@ -1,0 +1,13 @@
+{
+  "itemID": "chestcavity:siphon_funnel",
+  "decay_target": "chestcavity:rotten_lung",
+  "organScores": [
+    {"id":"chestcavity:breath_recovery","value":"1"},
+    {"id":"chestcavity:breath_capacity","value":".5"},
+    {"id":"chestcavity:swim_speed","value":".5"},
+    {"id":"chestcavity:fire_resistant","value":"-.5"}
+  ],
+  "powers": {
+    "chestcavity:funnel_propulsion": 1.0
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "type": "vivisection:crafting_salvage",
+  "ingredient": {
+    "item": "vivisection:creeper_appendix"
+  },
+  "required": 1,
+  "result": {
+    "item": "minecraft:gunpowder",
+    "count": 1
+  }
+}

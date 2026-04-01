@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "vivisection:raw_butchered_meat"
+    },
+    {
+      "item": "vivisection:raw_butchered_meat"
+    },
+    {
+      "item": "vivisection:raw_butchered_meat"
+    },
+    {
+      "item": "vivisection:raw_butchered_meat"
+    },
+    {
+      "item": "vivisection:mini_sausage_skin"
+    }
+  ],
+  "result": {
+    "item": "vivisection:raw_mini_sausage",
+    "count": 1
+  }
+}

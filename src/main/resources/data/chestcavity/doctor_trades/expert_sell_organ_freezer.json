@@ -1,0 +1,10 @@
+{
+  "career": "doctor",
+  "level": 4,
+  "kind": "sell",
+  "item": "vivisection:organ_freezer",
+  "count": 1,
+  "emeralds": 32,
+  "maxUses": 2,
+  "experience": 6
+}

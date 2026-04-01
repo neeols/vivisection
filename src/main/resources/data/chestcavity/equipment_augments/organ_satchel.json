@@ -1,0 +1,7 @@
+{
+  "itemID": "chestcavity:organ_satchel",
+  "equipment_slot": "CHEST",
+  "extra_active_slots": 9,
+  "obstructs_opening": false,
+  "support_floors": []
+}

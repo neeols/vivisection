@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": {
+    "item": "vivisection:raw_rich_dragon_sausage"
+  },
+  "result": {
+    "item": "vivisection:rich_dragon_sausage",
+    "count": 1
+  },
+  "experience": 16.0,
+  "cookingtime": 400
+}

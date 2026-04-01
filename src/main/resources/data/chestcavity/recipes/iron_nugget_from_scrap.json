@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": {
+    "item": "vivisection:iron_scrap"
+  },
+  "result": {
+    "item": "minecraft:iron_nugget",
+    "count": 1
+  },
+  "experience": 0.35,
+  "cookingtime": 200
+}

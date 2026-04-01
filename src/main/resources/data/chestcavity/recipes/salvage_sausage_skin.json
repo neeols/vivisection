@@ -1,0 +1,11 @@
+{
+  "type": "vivisection:crafting_salvage",
+  "ingredient": {
+    "tag": "chestcavity:salvageable_sausage_skin"
+  },
+  "required": 1,
+  "result": {
+    "item": "vivisection:sausage_skin",
+    "count": 2
+  }
+}

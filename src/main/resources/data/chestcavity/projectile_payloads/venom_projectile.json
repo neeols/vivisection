@@ -1,0 +1,11 @@
+{
+  "id": "chestcavity:venom_projectile",
+  "type": "status_effect",
+  "potion": "minecraft:poison",
+  "duration": 120,
+  "amplifier": 0,
+  "chance": 1.0,
+  "allowInstant": false,
+  "ambient": false,
+  "showParticles": true
+}

@@ -1,0 +1,122 @@
+apply from: 'gradle/scripts/helpers.gradle'
+
+import java.util.Properties
+
+def gtPersistenceWorkspacePath = (project.findProperty('gtPersistenceWorkspace')
+    ?: System.getenv('GTPERSISTENCE_WORKSPACE')
+    ?: 'C:/Users/azaza/Gregorius-Drugworks/gregorius-drugworks-workspace/gtpersistence').toString()
+def gtPersistenceWorkspaceDir = file(gtPersistenceWorkspacePath)
+def gtPersistenceProperties = new Properties()
+def gtPersistencePropertiesFile = new File(gtPersistenceWorkspaceDir, 'gradle.properties')
+if (gtPersistencePropertiesFile.isFile()) {
+    gtPersistencePropertiesFile.withInputStream { stream ->
+        gtPersistenceProperties.load(stream)
+    }
+}
+def gtPersistenceDependenciesFile = new File(gtPersistenceWorkspaceDir, 'dependencies.gradle')
+def gtPersistenceDependenciesText = gtPersistenceDependenciesFile.isFile() ? gtPersistenceDependenciesFile.getText('UTF-8') : ''
+def gtPersistenceGroup = (gtPersistenceProperties.getProperty('modGroup') ?: 'gregtech').trim()
+def gtPersistenceArtifact = (gtPersistenceProperties.getProperty('modArchivesBaseName') ?: 'gregtech').trim()
+def gtPersistenceVersion = (gtPersistenceProperties.getProperty('modVersion') ?: '2.8.7-beta').trim()
+def gtPersistenceMinecraftVersion = (gtPersistenceProperties.getProperty('minecraftVersion') ?: '1.12.2').trim()
+def modularUiMatcher = (gtPersistenceDependenciesText =~ /com\.cleanroommc:modularui:([^"']+)/)
+def gtPersistenceModularUiVersion = modularUiMatcher.find() ? modularUiMatcher.group(1).trim() : '3.0.6'
+def gtPersistenceDevJar = new File(
+    gtPersistenceWorkspaceDir,
+    "build/libs/${gtPersistenceArtifact}-${gtPersistenceMinecraftVersion}-${gtPersistenceVersion}-dev.jar"
+)
+def gtPersistenceMainJar = new File(
+    gtPersistenceWorkspaceDir,
+    "build/libs/${gtPersistenceArtifact}-${gtPersistenceMinecraftVersion}-${gtPersistenceVersion}.jar"
+)
+
+repositories {
+    // Other repositories described by default:
+    // CleanroomMC: https://maven.cleanroommc.com
+    exclusiveContent {
+        forRepository {
+            maven {
+                name 'CurseMaven'
+                url 'https://cursemaven.com'
+            }
+        }
+        filter {
+            includeGroup 'curse.maven'
+        }
+    }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name 'Modrinth'
+                url 'https://api.modrinth.com/maven'
+            }
+        }
+        filter {
+            includeGroup 'maven.modrinth'
+        }
+    }
+    mavenLocal() // Must be last for caching to work
+}
+
+dependencies {
+    // Include StripLatestForgeRequirements by default for the dev env, saves everyone a hassle
+    runtimeOnly 'com.cleanroommc:strip-latest-forge-requirements:1.0'
+    // Include OSXNarratorBlocker by default for the dev env, for M1+ Macs
+    runtimeOnly 'com.cleanroommc:osxnarratorblocker:1.0'
+
+    api('com.cleanroommc:groovyscript:1.2.0-hotfix1') {
+        transitive = false
+    }
+
+    compileOnly("com.cleanroommc:modularui:${gtPersistenceModularUiVersion}") {
+        transitive = false
+    }
+
+    if (gtPersistenceDevJar.isFile()) {
+        logger.lifecycle("Using gtpersistence workspace dev jar for GregTech compat: ${gtPersistenceDevJar}")
+        compileOnly files(gtPersistenceDevJar)
+    } else if (gtPersistenceMainJar.isFile()) {
+        logger.lifecycle("Using gtpersistence workspace jar for GregTech compat: ${gtPersistenceMainJar}")
+        compileOnly files(gtPersistenceMainJar)
+    } else {
+        logger.lifecycle(
+            "Using GregTech coordinates derived from gtpersistence workspace metadata: " +
+                "${gtPersistenceGroup}:${gtPersistenceArtifact}:${gtPersistenceVersion}"
+        )
+        compileOnly("${gtPersistenceGroup}:${gtPersistenceArtifact}:${gtPersistenceVersion}") {
+            transitive = false
+        }
+    }
+
+    // Example - Dependency descriptor:
+    // 'com.google.code.gson:gson:2.8.6' << group: com.google.code.gson, name:gson, version:2.8.6
+    // 'group:name:version:classifier' where classifier is optional
+
+    // Example - Deobfuscating dependencies:
+    // rfg.deobf('curse.maven:had-enough-items-557549:4543375')
+    // By wrapping a dependency descriptor in rfg.deobf() method call, the dependency is queued for deobfuscation
+    // When deobfuscating, RFG respects the mapping_channel + mapping_version stated in gradle.properties
+
+    // Example - CurseMaven dependencies:
+    // 'curse.maven:had-enough-items-557549:4543375' << had-enough-items = project slug, 557549 = project id, 4543375 = file id
+    // Full documentation: https://cursemaven.com/
+
+    // Example - Modrinth dependencies:
+    // 'maven.modrinth:jei:4.16.1.1000' << jei = project name, 4.16.1.1000 = file version
+    // Full documentation: https://docs.modrinth.com/docs/tutorials/maven/
+
+    // Common dependency types (configuration):
+    // implementation = dependency available at both compile time and runtime
+    // runtimeOnly = runtime dependency
+    // compileOnly = compile time dependency
+    // annotationProcessor = annotation processing dependencies
+    // embed = bundle dependencies into final output artifact (no relocation)
+
+    // Transitive dependencies:
+    // (Dependencies that your dependency depends on)
+    // If you wish to exclude transitive dependencies in the described dependencies
+    // Use a closure as such:
+    // implementation ('com.google.code.gson:gson:2.8.6') {
+    //     transitive = false
+    // }
+}

@@ -1,0 +1,20 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:beef",
+    "minecraft:chicken",
+    "minecraft:mutton",
+    "minecraft:porkchop",
+    "minecraft:rabbit",
+    "chestcavity:raw_organ_meat",
+    "chestcavity:raw_butchered_meat",
+    "chestcavity:raw_man_meat",
+    "chestcavity:raw_alien_meat",
+    "chestcavity:raw_dragon_meat",
+    "chestcavity:raw_toxic_meat",
+    "chestcavity:raw_human_organ_meat",
+    "chestcavity:raw_alien_organ_meat",
+    "chestcavity:raw_dragon_organ_meat",
+    "chestcavity:raw_toxic_organ_meat"
+  ]
+}

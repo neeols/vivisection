@@ -1,0 +1,11 @@
+{
+  "type": "vivisection:crafting_salvage",
+  "ingredient": {
+    "item": "vivisection:rotten_muscle"
+  },
+  "required": 4,
+  "result": {
+    "item": "minecraft:rotten_flesh",
+    "count": 1
+  }
+}

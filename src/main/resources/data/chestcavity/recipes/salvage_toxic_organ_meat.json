@@ -1,0 +1,11 @@
+{
+  "type": "vivisection:crafting_salvage",
+  "ingredient": {
+    "tag": "chestcavity:salvageable_toxic_organ_meat"
+  },
+  "required": 1,
+  "result": {
+    "item": "vivisection:raw_toxic_organ_meat",
+    "count": 1
+  }
+}

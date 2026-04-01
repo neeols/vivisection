@@ -1,0 +1,12 @@
+{
+  "itemID": "chestcavity:gas_turbine",
+  "pseudoOrgan": true,
+  "organScores": [
+    {"id":"chestcavity:nutrition","value":"-.25"},
+    {"id":"chestcavity:metabolism","value":"-.25"}
+  ],
+  "powers": {
+    "chestcavity:air_current_powered": 1.0,
+    "chestcavity:aerogeneration": 1.0
+  }
+}

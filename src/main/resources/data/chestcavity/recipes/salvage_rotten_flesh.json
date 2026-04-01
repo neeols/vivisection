@@ -1,0 +1,11 @@
+{
+  "type": "vivisection:crafting_salvage",
+  "ingredient": {
+    "tag": "chestcavity:salvageable_rotten_flesh"
+  },
+  "required": 1,
+  "result": {
+    "item": "minecraft:rotten_flesh",
+    "count": 1
+  }
+}

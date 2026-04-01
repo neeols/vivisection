@@ -1,0 +1,11 @@
+{
+  "itemID": "chestcavity:piston_muscle",
+  "artificial": true,
+  "parasite_host": false,
+  "preservation_profile": "chestcavity:stable",
+  "organScores": [
+    {"id":"chestcavity:strength","value": "1"},
+    {"id":"chestcavity:speed","value": ".5"},
+    {"id":"chestcavity:launching","value": "1"}
+  ]
+}

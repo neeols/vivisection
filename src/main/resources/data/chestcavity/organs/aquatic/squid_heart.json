@@ -1,0 +1,13 @@
+{
+  "itemID": "chestcavity:squid_heart",
+  "organ_tags": [
+    "chestcavity:squid_heart"
+  ],
+  "decay_target": "chestcavity:rotten_heart",
+  "organScores": [
+    {"id":"chestcavity:health","value":".75"},
+    {"id":"chestcavity:swim_speed","value":".5"},
+    {"id":"chestcavity:water_breath","value":".25"},
+    {"id":"chestcavity:fire_resistant","value":"-.5"}
+  ]
+}

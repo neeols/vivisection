@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": {
+    "item": "vivisection:raw_dragon_organ_meat"
+  },
+  "result": {
+    "item": "vivisection:cooked_dragon_organ_meat",
+    "count": 1
+  },
+  "experience": 2.0,
+  "cookingtime": 400
+}

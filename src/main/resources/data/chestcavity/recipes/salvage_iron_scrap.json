@@ -1,0 +1,11 @@
+{
+  "type": "vivisection:crafting_salvage",
+  "ingredient": {
+    "tag": "chestcavity:salvageable_iron_scrap"
+  },
+  "required": 1,
+  "result": {
+    "item": "vivisection:iron_scrap",
+    "count": 1
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "chestcavity": "chestcavity:types/undead/zombie.json",
+  "entities": [
+    "minecraft:husk",
+    "minecraft:zombified_piglin",
+    "minecraft:zombie",
+    "minecraft:zombie_horse",
+    "minecraft:zombie_villager"
+  ]
+}

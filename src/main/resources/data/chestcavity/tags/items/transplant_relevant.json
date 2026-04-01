@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "vivisection:organ_box",
+    "vivisection:chest_opener",
+    "vivisection:anesthesia_draught",
+    "vivisection:anesthesia_needle",
+    "vivisection:immunosuppressant",
+    "vivisection:detox_tea"
+  ]
+}

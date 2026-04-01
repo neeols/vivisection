@@ -1,0 +1,18 @@
+{
+  "host_tags": [
+    "chestcavity:heart",
+    "chestcavity:muscle",
+    "chestcavity:kidney"
+  ],
+  "infection_source_tags": [
+    "chestcavity:rotten_food",
+    "chestcavity:raw_meat"
+  ],
+  "move_interval": 160,
+  "per_host_limit": 1,
+  "score_modifiers": [
+    {"id":"chestcavity:health","value":"-.25"},
+    {"id":"chestcavity:strength","value":"-.25"},
+    {"id":"chestcavity:filtration","value":"-.25"}
+  ]
+}

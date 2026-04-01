@@ -1,0 +1,33 @@
+{
+  "defaultChestCavity": [
+    {"item":"chestcavity:saltwater_muscle","position":0},
+    {"item":"chestcavity:guardian_plating","position":1},
+    {"item":"chestcavity:guardian_plating","position":2},
+    {"item":"chestcavity:saltwater_lung","position":3},
+    {"item":"chestcavity:guardian_pressure_core","position":4},
+    {"item":"chestcavity:saltwater_lung","position":5},
+    {"item":"chestcavity:guardian_plating","position":6},
+    {"item":"chestcavity:guardian_plating","position":7},
+    {"item":"chestcavity:saltwater_muscle","position":8},
+    {"item":"chestcavity:saltwater_muscle","position":9},
+    {"item":"chestcavity:guardian_plating","position":10},
+    {"item":"chestcavity:elder_lens_gland","position":11},
+    {"item":"chestcavity:filter_cartridge","position":12},
+    {"item":"chestcavity:golem_cable","position":13},
+    {"item":"chestcavity:filter_cartridge","position":14},
+    {"item":"chestcavity:guardian_plating","position":15},
+    {"item":"chestcavity:guardian_plating","position":16},
+    {"item":"chestcavity:saltwater_muscle","position":17},
+    {"item":"chestcavity:saltwater_muscle","position":18},
+    {"item":"chestcavity:saltwater_muscle","position":19},
+    {"item":"chestcavity:guardian_plating","position":20},
+    {"item":"chestcavity:inner_furnace","position":21},
+    {"item":"chestcavity:guardian_pressure_core","position":22},
+    {"item":"chestcavity:inner_furnace","position":23},
+    {"item":"chestcavity:guardian_plating","position":24},
+    {"item":"chestcavity:saltwater_muscle","position":25},
+    {"item":"chestcavity:guardian_plating","position":26}
+  ],
+  "bossChestCavity": true,
+  "dropRateMultiplier": "4.0"
+}

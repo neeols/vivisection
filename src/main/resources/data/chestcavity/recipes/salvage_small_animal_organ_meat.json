@@ -1,0 +1,11 @@
+{
+  "type": "vivisection:crafting_salvage",
+  "ingredient": {
+    "tag": "chestcavity:salvageable_small_animal_organ_meat"
+  },
+  "required": 2,
+  "result": {
+    "item": "vivisection:raw_organ_meat",
+    "count": 1
+  }
+}

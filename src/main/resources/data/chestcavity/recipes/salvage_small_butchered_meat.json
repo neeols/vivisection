@@ -1,0 +1,11 @@
+{
+  "type": "vivisection:crafting_salvage",
+  "ingredient": {
+    "tag": "chestcavity:salvageable_small_butchered_meat"
+  },
+  "required": 8,
+  "result": {
+    "item": "vivisection:raw_butchered_meat",
+    "count": 1
+  }
+}

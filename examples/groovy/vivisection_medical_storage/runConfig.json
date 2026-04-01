@@ -1,0 +1,23 @@
+{
+  "packName": "Vivisection Medical Storage Example",
+  "packId": "vivisection_medical_storage",
+  "version": "1.0.0",
+  "debug": true,
+  "classes": {
+    "preInit": [],
+    "postInit": []
+  },
+  "loaders": {
+    "preInit": [
+      "preInit/"
+    ],
+    "postInit": [
+      "postInit/"
+    ]
+  },
+  "packmode": {
+    "values": [],
+    "default": "",
+    "integratePackmodeMod": false
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "id": "chestcavity:stable",
+  "stable": true,
+  "decayTicks": 0,
+  "preserveCompatibilityTag": true,
+  "preserveOwnerData": true
+}

@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "vivisection:raw_toxic_meat"
+    },
+    {
+      "item": "vivisection:raw_toxic_meat"
+    },
+    {
+      "item": "vivisection:raw_toxic_meat"
+    },
+    {
+      "item": "vivisection:raw_toxic_meat"
+    },
+    {
+      "item": "vivisection:raw_toxic_meat"
+    },
+    {
+      "item": "vivisection:raw_toxic_meat"
+    },
+    {
+      "item": "vivisection:raw_toxic_meat"
+    },
+    {
+      "item": "vivisection:raw_toxic_meat"
+    },
+    {
+      "item": "vivisection:sausage_skin"
+    }
+  ],
+  "result": {
+    "item": "vivisection:raw_toxic_sausage",
+    "count": 1
+  }
+}

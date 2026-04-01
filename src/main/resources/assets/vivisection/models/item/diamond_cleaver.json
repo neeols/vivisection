@@ -1,0 +1,6 @@
+{
+  "parent": "item/handheld",
+  "textures": {
+    "layer0": "vivisection:item/diamond_cleaver"
+  }
+}

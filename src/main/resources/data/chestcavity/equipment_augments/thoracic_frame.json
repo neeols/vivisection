@@ -1,0 +1,13 @@
+{
+  "itemID": "chestcavity:thoracic_frame",
+  "equipment_slot": "CHEST",
+  "extra_active_slots": 0,
+  "obstructs_opening": false,
+  "support_floors": [
+    {"id":"chestcavity:defense","value":"1.5"},
+    {"id":"chestcavity:strength","value":".5"},
+    {"id":"chestcavity:speed","value":".5"},
+    {"id":"chestcavity:breath_capacity","value":".75"},
+    {"id":"chestcavity:breath_recovery","value":".75"}
+  ]
+}

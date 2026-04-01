@@ -1,0 +1,12 @@
+{
+  "itemID": "chestcavity:magnetite_nodule",
+  "pseudoOrgan": true,
+  "organScores": [
+    {"id":"chestcavity:filtration","value":"-.25"},
+    {"id":"chestcavity:detoxification","value":"-.25"}
+  ],
+  "powers": {
+    "chestcavity:pickup_range": 2.0,
+    "chestcavity:magnetism": 1.25
+  }
+}

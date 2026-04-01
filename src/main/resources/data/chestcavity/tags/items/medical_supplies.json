@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "vivisection:chest_opener",
+    "vivisection:anesthesia_draught",
+    "vivisection:anesthesia_needle",
+    "vivisection:immunosuppressant",
+    "vivisection:detox_tea",
+    "vivisection:wooden_cleaver",
+    "vivisection:stone_cleaver",
+    "vivisection:gold_cleaver",
+    "vivisection:iron_cleaver",
+    "vivisection:diamond_cleaver"
+  ]
+}

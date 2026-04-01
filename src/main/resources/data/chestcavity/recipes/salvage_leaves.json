@@ -1,0 +1,12 @@
+{
+  "type": "vivisection:crafting_salvage",
+  "ingredient": {
+    "item": "vivisection:shifting_leaves"
+  },
+  "required": 4,
+  "result": {
+    "item": "minecraft:leaves",
+    "data": 0,
+    "count": 1
+  }
+}

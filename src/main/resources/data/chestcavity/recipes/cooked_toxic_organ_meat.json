@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": {
+    "item": "vivisection:raw_toxic_organ_meat"
+  },
+  "result": {
+    "item": "vivisection:cooked_toxic_organ_meat",
+    "count": 1
+  },
+  "experience": 0.35,
+  "cookingtime": 200
+}

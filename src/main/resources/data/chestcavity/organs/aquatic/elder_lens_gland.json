@@ -1,0 +1,14 @@
+{
+  "itemID": "chestcavity:elder_lens_gland",
+  "artificial": true,
+  "parasite_host": false,
+  "preservation_profile": "chestcavity:stable",
+  "organScores": [
+    {"id":"chestcavity:glowing","value":"1"},
+    {"id":"chestcavity:nerves","value":".25"},
+    {"id":"chestcavity:fire_resistant","value":"-.5"}
+  ],
+  "powers": {
+    "chestcavity:abyssal_gaze": 1.0
+  }
+}

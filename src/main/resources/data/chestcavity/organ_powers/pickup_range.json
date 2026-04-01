@@ -1,0 +1,6 @@
+{
+  "id": "chestcavity:pickup_range",
+  "sortOrder": 10,
+  "minDisplayValue": 0.05,
+  "displayScale": 1.0
+}

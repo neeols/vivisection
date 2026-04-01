@@ -1,0 +1,21 @@
+{
+  "host_tags": [
+    "chestcavity:stomach",
+    "chestcavity:intestine",
+    "chestcavity:liver",
+    "chestcavity:spleen",
+    "chestcavity:digestion"
+  ],
+  "infection_source_tags": [
+    "chestcavity:rotten_food",
+    "chestcavity:raw_fish",
+    "chestcavity:raw_meat"
+  ],
+  "move_interval": 220,
+  "per_host_limit": 1,
+  "score_modifiers": [
+    {"id":"chestcavity:digestion","value":"-.35"},
+    {"id":"chestcavity:nutrition","value":"-.35"},
+    {"id":"chestcavity:metabolism","value":"-.25"}
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "type": "vivisection:crafting_salvage",
+  "ingredient": {
+    "tag": "chestcavity:salvageable_blaze_powder"
+  },
+  "required": 1,
+  "result": {
+    "item": "minecraft:blaze_powder",
+    "count": 1
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "id": "chestcavity:organic_decay",
+  "stable": false,
+  "decayTicks": 24000,
+  "preserveCompatibilityTag": true,
+  "preserveOwnerData": true
+}

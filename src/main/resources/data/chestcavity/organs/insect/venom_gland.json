@@ -1,0 +1,9 @@
+{
+  "itemID": "chestcavity:venom_gland",
+  "projectile_payloads": [
+    "chestcavity:venom_projectile"
+  ],
+  "organScores": [
+    {"id":"chestcavity:venomous","value": "1"}
+  ]
+}

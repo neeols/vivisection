@@ -1,0 +1,12 @@
+{
+  "itemID": "chestcavity:water_generator",
+  "pseudoOrgan": true,
+  "organScores": [
+    {"id":"chestcavity:health","value":"-.25"},
+    {"id":"chestcavity:nutrition","value":"-.25"}
+  ],
+  "powers": {
+    "chestcavity:hydro_drawing": 1.0,
+    "chestcavity:submerged_mining": 1.0
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "career": "doctor",
+  "level": 1,
+  "kind": "sell",
+  "item": "vivisection:organ_box",
+  "count": 1,
+  "emeralds": 6,
+  "maxUses": 4,
+  "experience": 1
+}

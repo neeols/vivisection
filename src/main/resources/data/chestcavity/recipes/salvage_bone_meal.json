@@ -1,0 +1,12 @@
+{
+  "type": "vivisection:crafting_salvage",
+  "ingredient": {
+    "tag": "chestcavity:salvageable_bone_meal"
+  },
+  "required": 1,
+  "result": {
+    "item": "minecraft:dye",
+    "data": 15,
+    "count": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": {
+    "item": "vivisection:raw_toxic_sausage"
+  },
+  "result": {
+    "item": "vivisection:toxic_sausage",
+    "count": 1
+  },
+  "experience": 0.35,
+  "cookingtime": 200
+}

@@ -1,0 +1,10 @@
+{
+  "required_tags": [
+    "chestcavity:squid_heart"
+  ],
+  "min_count": 2,
+  "max_count": 3,
+  "score_bonuses": [
+    {"id":"chestcavity:health","value":".25"}
+  ]
+}

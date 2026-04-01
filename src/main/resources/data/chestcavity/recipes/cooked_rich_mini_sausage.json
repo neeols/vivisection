@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": {
+    "item": "vivisection:raw_rich_mini_sausage"
+  },
+  "result": {
+    "item": "vivisection:rich_mini_sausage",
+    "count": 1
+  },
+  "experience": 0.35,
+  "cookingtime": 200
+}

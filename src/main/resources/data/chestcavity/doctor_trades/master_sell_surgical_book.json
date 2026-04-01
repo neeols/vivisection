@@ -1,0 +1,10 @@
+{
+  "career": "doctor",
+  "level": 5,
+  "kind": "sell_enchanted_book",
+  "enchantment": "vivisection:surgical",
+  "enchantmentLevel": 1,
+  "emeralds": 24,
+  "maxUses": 2,
+  "experience": 8
+}

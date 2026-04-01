@@ -1,0 +1,31 @@
+{
+  "defaultChestCavity": [
+    {
+      "item": "chestcavity:magnetite_nodule",
+      "position": 4
+    },
+    {
+      "item": "chestcavity:water_generator",
+      "position": 12
+    },
+    {
+      "item": "chestcavity:gas_turbine",
+      "position": 14
+    },
+    {
+      "item": "minecraft:bone",
+      "position": 10,
+      "count": 8
+    },
+    {
+      "item": "minecraft:iron_bars",
+      "position": 16,
+      "count": 8
+    }
+  ],
+  "baseOrganScores": [],
+  "exceptionalOrgans": [],
+  "forbiddenSlots": [],
+  "bossChestCavity": false,
+  "playerChestCavity": false
+}

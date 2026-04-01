@@ -1,0 +1,11 @@
+{
+  "itemID": "chestcavity:filter_cartridge",
+  "artificial": true,
+  "parasite_host": false,
+  "preservation_profile": "chestcavity:stable",
+  "organScores": [
+    {"id":"chestcavity:filtration","value":"1"},
+    {"id":"chestcavity:detoxification","value":".75"},
+    {"id":"chestcavity:metabolism","value":"-.25"}
+  ]
+}

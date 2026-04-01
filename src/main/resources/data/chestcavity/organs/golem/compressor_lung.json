@@ -1,0 +1,12 @@
+{
+  "itemID": "chestcavity:compressor_lung",
+  "artificial": true,
+  "parasite_host": false,
+  "preservation_profile": "chestcavity:stable",
+  "organScores": [
+    {"id":"chestcavity:breath_recovery","value":"1"},
+    {"id":"chestcavity:breath_capacity","value":"1.25"},
+    {"id":"chestcavity:endurance","value":".75"},
+    {"id":"chestcavity:water_breath","value":"-.5"}
+  ]
+}
