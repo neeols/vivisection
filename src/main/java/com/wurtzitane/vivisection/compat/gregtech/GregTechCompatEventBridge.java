@@ -29,6 +29,7 @@ public final class GregTechCompatEventBridge {
 
         attemptedRegistration = true;
         try {
+            GTCompatRegistrar.ensureRegistry();
             GTCompatRegistrar.register();
         } catch (Throwable throwable) {
             Vivisection.LOGGER.error("Failed to register GregTech Vivisection freezer compat.", throwable);

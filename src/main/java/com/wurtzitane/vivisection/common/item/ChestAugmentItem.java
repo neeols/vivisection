@@ -23,7 +23,7 @@ public final class ChestAugmentItem extends ItemArmor {
     public ChestAugmentItem(String tooltipKey) {
         super(ArmorMaterial.LEATHER, 0, EntityEquipmentSlot.CHEST);
         this.tooltipKey = tooltipKey;
-        this.setMaxDamage(0);
+        CCItemInitUtil.applyMaxDamage(this, 0);
     }
 
     @Override

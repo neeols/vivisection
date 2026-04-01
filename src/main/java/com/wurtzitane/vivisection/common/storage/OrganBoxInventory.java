@@ -22,6 +22,8 @@ public final class OrganBoxInventory extends InventoryBasic implements IInteract
     private final EntityPlayer player;
     private final EnumHand hand;
     private final ItemStack boundStack;
+    private int internalMutationDepth;
+    private boolean deferredDirtyNotification;
 
     public OrganBoxInventory(EntityPlayer player, EnumHand hand) {
         super(new TextComponentTranslation("container.vivisection.organ_box"), CCConfig.INSTANCE.ORGAN_BOX_SLOTS);
@@ -64,6 +66,10 @@ public final class OrganBoxInventory extends InventoryBasic implements IInteract
 
     @Override
     public void markDirty() {
+        if (this.internalMutationDepth > 0) {
+            this.deferredDirtyNotification = true;
+            return;
+        }
         if (!this.player.world.isRemote) {
             reconcile();
             writeToStack(this.player.getHeldItem(this.hand));
@@ -91,21 +97,35 @@ public final class OrganBoxInventory extends InventoryBasic implements IInteract
             stacks.set(i, this.getStackInSlot(i));
         }
         PreservationReconciler.reconcileInventory(stacks, this.player.world, MedicalStorageTier.ORGAN_BOX);
-        for (int i = 0; i < stacks.size(); i++) {
-            super.setInventorySlotContents(i, stacks.get(i));
-        }
+        runInternalMutation(new Runnable() {
+            @Override
+            public void run() {
+                for (int i = 0; i < stacks.size(); i++) {
+                    ItemStack existing = OrganBoxInventory.this.getStackInSlot(i);
+                    ItemStack reconciled = stacks.get(i);
+                    if (!ItemStack.areItemStacksEqual(existing, reconciled)) {
+                        OrganBoxInventory.super.setInventorySlotContents(i, reconciled);
+                    }
+                }
+            }
+        });
     }
 
     private void readFromStack(ItemStack stack) {
         NBTTagCompound root = getStorageTag(stack);
         NBTTagList items = root.getTagList("Items", 10);
-        for (int i = 0; i < items.tagCount(); i++) {
-            NBTTagCompound entry = items.getCompoundTagAt(i);
-            int slot = entry.getByte("Slot") & 255;
-            if (slot >= 0 && slot < this.getSizeInventory()) {
-                this.setInventorySlotContents(slot, new ItemStack(entry));
+        runInternalMutation(new Runnable() {
+            @Override
+            public void run() {
+                for (int i = 0; i < items.tagCount(); i++) {
+                    NBTTagCompound entry = items.getCompoundTagAt(i);
+                    int slot = entry.getByte("Slot") & 255;
+                    if (slot >= 0 && slot < OrganBoxInventory.this.getSizeInventory()) {
+                        OrganBoxInventory.super.setInventorySlotContents(slot, new ItemStack(entry));
+                    }
+                }
             }
-        }
+        });
     }
 
     private void writeToStack(ItemStack stack) {
@@ -137,5 +157,18 @@ public final class OrganBoxInventory extends InventoryBasic implements IInteract
             tag.setTag("VivisectionOrganBox", new NBTTagCompound());
         }
         return tag.getCompoundTag("VivisectionOrganBox");
+    }
+
+    private void runInternalMutation(Runnable mutation) {
+        this.internalMutationDepth++;
+        try {
+            mutation.run();
+        } finally {
+            this.internalMutationDepth--;
+            if (this.internalMutationDepth == 0 && this.deferredDirtyNotification) {
+                this.deferredDirtyNotification = false;
+                super.markDirty();
+            }
+        }
     }
 }

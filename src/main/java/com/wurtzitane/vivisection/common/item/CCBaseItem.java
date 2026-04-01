@@ -5,6 +5,6 @@ import net.minecraft.item.Item;
 public class CCBaseItem extends Item {
 
     public CCBaseItem(int maxStackSize) {
-        this.setMaxStackSize(maxStackSize);
+        CCItemInitUtil.applyMaxStackSize(this, maxStackSize);
     }
 }

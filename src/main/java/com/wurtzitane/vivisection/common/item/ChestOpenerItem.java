@@ -14,7 +14,6 @@ import com.wurtzitane.vivisection.common.network.CCNetwork;
 import com.wurtzitane.vivisection.common.network.ChestCavityScreenContextMessage;
 import com.wurtzitane.vivisection.common.util.CCDamageSource;
 import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -36,7 +35,6 @@ public class ChestOpenerItem extends CCBaseItem {
 
     public ChestOpenerItem() {
         super(1);
-        this.setCreativeTab(CreativeTabs.TOOLS);
     }
 
     @Override

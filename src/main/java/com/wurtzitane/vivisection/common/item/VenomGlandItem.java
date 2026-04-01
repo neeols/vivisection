@@ -3,7 +3,6 @@ package com.wurtzitane.vivisection.common.item;
 import com.wurtzitane.vivisection.common.chestcavity.ChestCavityInstance;
 import com.wurtzitane.vivisection.common.config.CCConfig;
 import com.wurtzitane.vivisection.common.event.OrganOnHitListener;
-import com.wurtzitane.vivisection.common.init.CCCreativeTabs;
 import com.wurtzitane.vivisection.common.init.CCFoodComponents;
 import com.wurtzitane.vivisection.common.init.CCStatusEffects;
 import com.wurtzitane.vivisection.common.util.CCOrganUtil;
@@ -20,7 +19,6 @@ public class VenomGlandItem extends CCFoodItem implements OrganOnHitListener {
 
     public VenomGlandItem() {
         super(CCFoodComponents.RAW_TOXIC_ORGAN_MEAT_FOOD_COMPONENT, 1);
-        this.setCreativeTab(CCCreativeTabs.ORGANS);
     }
 
     @Override

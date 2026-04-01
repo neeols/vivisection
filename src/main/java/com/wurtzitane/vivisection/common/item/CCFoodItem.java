@@ -9,9 +9,9 @@ public class CCFoodItem extends ItemFood {
     public CCFoodItem(CCFoodDefinition foodDefinition, int maxStackSize) {
         super(foodDefinition.getHunger(), foodDefinition.getSaturation(), foodDefinition.isMeat());
         this.foodDefinition = foodDefinition;
-        this.setMaxStackSize(maxStackSize);
+        CCItemInitUtil.applyMaxStackSize(this, maxStackSize);
         if (foodDefinition.isAlwaysEdible()) {
-            this.setAlwaysEdible();
+            CCItemInitUtil.applyAlwaysEdible(this);
         }
     }
 

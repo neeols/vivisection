@@ -220,7 +220,7 @@ public final class ChestCavityInstance implements IInventoryChangedListener {
     }
 
     public boolean reconcileEquipmentAugment() {
-        ItemStack chestEquipment = owner.getItemStackFromSlot(EntityEquipmentSlot.CHEST);
+        ItemStack chestEquipment = ChestCavityUtil.getChestEquipmentSafely(owner);
         String newSignature = buildEquipmentSignature(chestEquipment);
         EquipmentAugmentDefinition augment =
             EquipmentAugmentManager.resolve(chestEquipment, EntityEquipmentSlot.CHEST);

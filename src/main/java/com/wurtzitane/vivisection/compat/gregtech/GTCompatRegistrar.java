@@ -4,6 +4,7 @@ import com.wurtzitane.vivisection.Tags;
 import com.wurtzitane.vivisection.Vivisection;
 import com.wurtzitane.vivisection.common.config.CCConfig;
 import gregtech.api.GTValues;
+import gregtech.api.GregTechAPI;
 import gregtech.api.unification.material.Materials;
 import gregtech.common.metatileentities.MetaTileEntities;
 import net.minecraft.util.ResourceLocation;
@@ -21,6 +22,7 @@ public final class GTCompatRegistrar {
         }
         registered = true;
 
+        ensureRegistry();
         log("Registering Vivisection GregTech freezers into the live GregTech MTE registry.");
 
         if (CCConfig.INSTANCE.ENABLE_GT_SUPER_FREEZERS) {
@@ -28,6 +30,17 @@ public final class GTCompatRegistrar {
         }
         if (CCConfig.INSTANCE.ENABLE_GT_QUANTUM_FREEZERS) {
             registerQuantumFreezers();
+        }
+    }
+
+    public static void ensureRegistry() {
+        if (GregTechAPI.mteManager == null) {
+            throw new IllegalStateException("GregTech MTE manager is not ready yet");
+        }
+        try {
+            GregTechAPI.mteManager.getRegistry(Tags.MOD_ID);
+        } catch (IllegalArgumentException ignored) {
+            GregTechAPI.mteManager.createRegistry(Tags.MOD_ID);
         }
     }
 

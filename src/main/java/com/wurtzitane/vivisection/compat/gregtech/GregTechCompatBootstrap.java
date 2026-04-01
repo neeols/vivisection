@@ -13,10 +13,6 @@ public final class GregTechCompatBootstrap {
         if (!CCConfig.INSTANCE.ENABLE_GREGTECH_COMPAT || !Loader.isModLoaded("gregtech")) {
             return;
         }
-        try {
-            GTCompatRegistrar.register();
-        } catch (Throwable throwable) {
-            Vivisection.LOGGER.error("Failed to bootstrap GregTech freezer compat.", throwable);
-        }
+        Vivisection.LOGGER.info("GregTech compat enabled; waiting for GregTech MTE registry event.");
     }
 }

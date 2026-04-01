@@ -6,6 +6,7 @@
 
 - Target runtime: Minecraft `1.12.2` with Cleanroom-compatible Forge.
 - Mixins are expected to load through `MixinBooter`.
+- Vivisection now ships a real early `IFMLLoadingPlugin` / `IEarlyMixinLoader` bootstrap for `mixins.vivisection.json` so vanilla/Forge targets like `EntityLivingBase` are queued before heavy client coremod stacks touch them.
 - `CensoredASM` is not required. If present in a pack it may be treated as an optional runtime optimization only, not a dependency of this mod.
 - This port keeps the project/bootstrap identity as `com.wurtzitane.vivisection` / `vivisection`, while retained Chest Cavity content IDs stay under `chestcavity` where that preserves data and mechanics.
 - Living-entity chest cavities persist through Forge entity data and NBT hydration. The retained player `.vivisection` backup file and post-save player `.dat` patch path are still kept as fallback/migration support.

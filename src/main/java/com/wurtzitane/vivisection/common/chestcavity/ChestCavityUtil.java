@@ -69,12 +69,31 @@ public final class ChestCavityUtil {
         if (entity == null) {
             return false;
         }
-        ItemStack chestStack = entity.getItemStackFromSlot(EntityEquipmentSlot.CHEST);
+        ItemStack chestStack = getChestEquipmentSafely(entity);
         if (chestStack.isEmpty()) {
             return false;
         }
         EquipmentAugmentDefinition augment = EquipmentAugmentManager.resolve(chestStack, EntityEquipmentSlot.CHEST);
         return augment == null || augment.isObstructsOpening();
+    }
+
+    /**
+     * Some 1.12 subclasses do not initialize their equipment containers until after
+     * {@link net.minecraft.entity.EntityLivingBase} construction finishes. Vivisection
+     * attaches the chest-cavity instance during that base-class constructor, so any
+     * chest-slot lookup must gracefully treat partially constructed entities as having
+     * no augment yet instead of crashing fake players or natural mob spawns.
+     */
+    public static ItemStack getChestEquipmentSafely(EntityLivingBase entity) {
+        if (entity == null) {
+            return ItemStack.EMPTY;
+        }
+        try {
+            ItemStack stack = entity.getItemStackFromSlot(EntityEquipmentSlot.CHEST);
+            return stack == null ? ItemStack.EMPTY : stack;
+        } catch (NullPointerException ignored) {
+            return ItemStack.EMPTY;
+        }
     }
 
     public static float applyBoneDefense(ChestCavityInstance chestCavity, float damage) {
@@ -872,7 +891,7 @@ public final class ChestCavityUtil {
             return;
         }
         EquipmentAugmentDefinition augment = EquipmentAugmentManager.resolve(
-            chestCavity.getOwner().getItemStackFromSlot(EntityEquipmentSlot.CHEST),
+            getChestEquipmentSafely(chestCavity.getOwner()),
             EntityEquipmentSlot.CHEST
         );
         applyEquipmentAugmentSupportFloors(augment, organScores);

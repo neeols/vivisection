@@ -29,12 +29,30 @@ public final class CCItems {
 
     private static final List<Item> ALL_ITEMS = new ArrayList<Item>();
 
-    public static final ChestOpenerItem CHEST_OPENER = register("chest_opener", new ChestOpenerItem());
-    public static final ItemSword WOODEN_CLEAVER = register("wooden_cleaver", new CCCleaverItem(Item.ToolMaterial.WOOD));
-    public static final ItemSword STONE_CLEAVER = register("stone_cleaver", new CCCleaverItem(Item.ToolMaterial.STONE));
-    public static final ItemSword GOLD_CLEAVER = register("gold_cleaver", new CCCleaverItem(Item.ToolMaterial.GOLD));
-    public static final ItemSword IRON_CLEAVER = register("iron_cleaver", new CCCleaverItem(Item.ToolMaterial.IRON));
-    public static final ItemSword DIAMOND_CLEAVER = register("diamond_cleaver", new CCCleaverItem(Item.ToolMaterial.DIAMOND));
+    public static final ChestOpenerItem CHEST_OPENER = register(
+        "chest_opener",
+        configure(new ChestOpenerItem(), CreativeTabs.TOOLS)
+    );
+    public static final ItemSword WOODEN_CLEAVER = register(
+        "wooden_cleaver",
+        configure(new CCCleaverItem(Item.ToolMaterial.WOOD), CreativeTabs.COMBAT)
+    );
+    public static final ItemSword STONE_CLEAVER = register(
+        "stone_cleaver",
+        configure(new CCCleaverItem(Item.ToolMaterial.STONE), CreativeTabs.COMBAT)
+    );
+    public static final ItemSword GOLD_CLEAVER = register(
+        "gold_cleaver",
+        configure(new CCCleaverItem(Item.ToolMaterial.GOLD), CreativeTabs.COMBAT)
+    );
+    public static final ItemSword IRON_CLEAVER = register(
+        "iron_cleaver",
+        configure(new CCCleaverItem(Item.ToolMaterial.IRON), CreativeTabs.COMBAT)
+    );
+    public static final ItemSword DIAMOND_CLEAVER = register(
+        "diamond_cleaver",
+        configure(new CCCleaverItem(Item.ToolMaterial.DIAMOND), CreativeTabs.COMBAT)
+    );
     public static final Item HUMAN_APPENDIX = register("appendix", foodItem(CCFoodComponents.RAW_HUMAN_ORGAN_MEAT_FOOD_COMPONENT, 1, CCCreativeTabs.ORGANS));
     public static final Item HUMAN_HEART = register("heart", foodItem(CCFoodComponents.RAW_HUMAN_ORGAN_MEAT_FOOD_COMPONENT, 1, CCCreativeTabs.ORGANS));
     public static final Item HUMAN_INTESTINE = register("intestine", foodItem(CCFoodComponents.RAW_HUMAN_ORGAN_MEAT_FOOD_COMPONENT, 1, CCCreativeTabs.ORGANS));
@@ -121,7 +139,10 @@ public final class CCItems {
     public static final Item INSECT_STOMACH = register("insect_stomach", foodItem(CCFoodComponents.RAW_TOXIC_ORGAN_MEAT_FOOD_COMPONENT, 1, CCCreativeTabs.ORGANS));
     public static final Item INSECT_CAECA = register("insect_caeca", foodItem(CCFoodComponents.RAW_TOXIC_ORGAN_MEAT_FOOD_COMPONENT, 1, CCCreativeTabs.ORGANS));
     public static final Item SILK_GLAND = register("silk_gland", foodItem(CCFoodComponents.RAW_TOXIC_ORGAN_MEAT_FOOD_COMPONENT, 1, CCCreativeTabs.ORGANS));
-    public static final VenomGlandItem VENOM_GLAND = register("venom_gland", new VenomGlandItem());
+    public static final VenomGlandItem VENOM_GLAND = register(
+        "venom_gland",
+        configure(new VenomGlandItem(), CCCreativeTabs.ORGANS)
+    );
     public static final Item ENDER_APPENDIX = register("ender_appendix", foodItem(CCFoodComponents.RAW_ALIEN_ORGAN_MEAT_FOOD_COMPONENT, 1, CCCreativeTabs.ORGANS));
     public static final Item ENDER_HEART = register("ender_heart", foodItem(CCFoodComponents.RAW_ALIEN_ORGAN_MEAT_FOOD_COMPONENT, 1, CCCreativeTabs.ORGANS));
     public static final Item ENDER_INTESTINE = register("ender_intestine", foodItem(CCFoodComponents.RAW_ALIEN_ORGAN_MEAT_FOOD_COMPONENT, 1, CCCreativeTabs.ORGANS));
@@ -157,7 +178,10 @@ public final class CCItems {
     public static final Item SALTWATER_HEART = register("saltwater_heart", item(1, CCCreativeTabs.ORGANS));
     public static final Item SALTWATER_LUNG = register("saltwater_lung", item(1, CCCreativeTabs.ORGANS));
     public static final Item SALTWATER_MUSCLE = register("saltwater_muscle", item(16, CCCreativeTabs.ORGANS));
-    public static final CreeperAppendixItem CREEPER_APPENDIX = register("creeper_appendix", new CreeperAppendixItem());
+    public static final CreeperAppendixItem CREEPER_APPENDIX = register(
+        "creeper_appendix",
+        configure(new CreeperAppendixItem(), CCCreativeTabs.ORGANS)
+    );
     public static final Item SHIFTING_LEAVES = register("shifting_leaves", item(16, CCCreativeTabs.ORGANS));
     public static final Item SHULKER_SPLEEN = register("shulker_spleen", item(1, CCCreativeTabs.ORGANS));
     public static final Item SAUSAGE_SKIN = register("sausage_skin", item(64, CreativeTabs.MISC));
