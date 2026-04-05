@@ -20,10 +20,10 @@ public abstract class TileEntityMedicalStorage extends TileEntityLockableLoot im
     private final String translationKey;
 
     protected TileEntityMedicalStorage(int slots, MedicalStorageTier tier, String translationKey) {
-        this.slots = slots;
+        this.slots = sanitizeChestSlotCount(slots);
         this.tier = tier;
         this.translationKey = translationKey;
-        this.items = NonNullList.withSize(slots, ItemStack.EMPTY);
+        this.items = NonNullList.withSize(this.slots, ItemStack.EMPTY);
     }
 
     @Override
@@ -118,5 +118,11 @@ public abstract class TileEntityMedicalStorage extends TileEntityLockableLoot im
     @Override
     public MedicalStorageTier getMedicalStorageTier() {
         return this.tier;
+    }
+
+    private static int sanitizeChestSlotCount(int rawSlots) {
+        int clamped = Math.max(9, rawSlots);
+        int remainder = clamped % 9;
+        return remainder == 0 ? clamped : clamped + (9 - remainder);
     }
 }

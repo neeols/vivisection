@@ -1,0 +1,59 @@
+{
+  "parent": "vivisection:biomancy/augment",
+  "display": {
+    "icon": {
+      "item": "vivisection:siphon_funnel"
+    },
+    "title": {
+      "translate": "advancements.vivisection.biomancy.deep_adaptation.title"
+    },
+    "description": {
+      "translate": "advancements.vivisection.biomancy.deep_adaptation.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false,
+    "x": -4.0,
+    "y": 8.0
+  },
+  "criteria": {
+    "siphon_funnel": {
+      "trigger": "inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "vivisection:siphon_funnel"
+          }
+        ]
+      }
+    },
+    "golem_core": {
+      "trigger": "inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "vivisection:golem_core"
+          }
+        ]
+      }
+    },
+    "guardian_pressure_core": {
+      "trigger": "inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "vivisection:guardian_pressure_core"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "siphon_funnel",
+      "golem_core",
+      "guardian_pressure_core"
+    ]
+  ]
+}

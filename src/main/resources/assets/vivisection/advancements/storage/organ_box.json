@@ -1,0 +1,28 @@
+{
+  "parent": "vivisection:root",
+  "display": {
+    "icon": {
+      "item": "vivisection:organ_box"
+    },
+    "title": {
+      "translate": "advancements.vivisection.storage.organ_box.title"
+    },
+    "description": {
+      "translate": "advancements.vivisection.storage.organ_box.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false,
+    "x": 5.0,
+    "y": -1.0
+  },
+  "criteria": {
+    "used": {
+      "trigger": "vivisection:action",
+      "conditions": {
+        "action": "vivisection:storage_organ_box"
+      }
+    }
+  }
+}

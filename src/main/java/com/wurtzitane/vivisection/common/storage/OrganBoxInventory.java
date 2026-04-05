@@ -1,6 +1,7 @@
 package com.wurtzitane.vivisection.common.storage;
 
 import com.wurtzitane.vivisection.common.config.CCConfig;
+import com.wurtzitane.vivisection.common.enchantment.CCEnchantmentUtil;
 import com.wurtzitane.vivisection.common.preservation.MedicalStorageRules;
 import com.wurtzitane.vivisection.common.preservation.MedicalStorageTier;
 import com.wurtzitane.vivisection.common.preservation.PreservationReconciler;
@@ -26,7 +27,10 @@ public final class OrganBoxInventory extends InventoryBasic implements IInteract
     private boolean deferredDirtyNotification;
 
     public OrganBoxInventory(EntityPlayer player, EnumHand hand) {
-        super(new TextComponentTranslation("container.vivisection.organ_box"), CCConfig.INSTANCE.ORGAN_BOX_SLOTS);
+        super(
+            new TextComponentTranslation("container.vivisection.organ_box"),
+            sanitizeChestSlotCount(CCConfig.INSTANCE.ORGAN_BOX_SLOTS)
+        );
         this.player = player;
         this.hand = hand;
         this.boundStack = player.getHeldItem(hand);
@@ -93,10 +97,19 @@ public final class OrganBoxInventory extends InventoryBasic implements IInteract
 
     private void reconcile() {
         NonNullList<ItemStack> stacks = NonNullList.withSize(this.getSizeInventory(), ItemStack.EMPTY);
+        float rateModifier = CCEnchantmentUtil.getOrganBoxDecayRateModifier(this.boundStack);
         for (int i = 0; i < stacks.size(); i++) {
-            stacks.set(i, this.getStackInSlot(i));
+            ItemStack reconciled = PreservationReconciler.reconcile(
+                this.getStackInSlot(i),
+                this.player.world,
+                MedicalStorageTier.ORGAN_BOX,
+                rateModifier
+            );
+            stacks.set(
+                i,
+                CCEnchantmentUtil.stabilizeOrganBoxStack(this.boundStack, reconciled, this.player.getRNG())
+            );
         }
-        PreservationReconciler.reconcileInventory(stacks, this.player.world, MedicalStorageTier.ORGAN_BOX);
         runInternalMutation(new Runnable() {
             @Override
             public void run() {
@@ -170,5 +183,11 @@ public final class OrganBoxInventory extends InventoryBasic implements IInteract
                 super.markDirty();
             }
         }
+    }
+
+    private static int sanitizeChestSlotCount(int rawSlots) {
+        int clamped = Math.max(9, rawSlots);
+        int remainder = clamped % 9;
+        return remainder == 0 ? clamped : clamped + (9 - remainder);
     }
 }

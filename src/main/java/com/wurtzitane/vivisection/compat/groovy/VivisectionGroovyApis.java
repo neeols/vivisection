@@ -3,6 +3,13 @@ package com.wurtzitane.vivisection.compat.groovy;
 import com.cleanroommc.groovyscript.api.GroovyBlacklist;
 import com.cleanroommc.groovyscript.api.INamed;
 import com.wurtzitane.vivisection.Vivisection;
+import com.wurtzitane.vivisection.common.advancement.CCAdvancements;
+import com.wurtzitane.vivisection.common.corpse.CorpseDefinition;
+import com.wurtzitane.vivisection.common.corpse.CorpseDefinitionManager;
+import com.wurtzitane.vivisection.common.corpse.CorpseOutputEntry;
+import com.wurtzitane.vivisection.common.corpse.CorpseOutputTier;
+import com.wurtzitane.vivisection.common.corpse.CorpseProcessorProfile;
+import com.wurtzitane.vivisection.common.corpse.CorpseRenderMode;
 import com.wurtzitane.vivisection.common.config.CCConfig;
 import com.wurtzitane.vivisection.common.config.VivisectionConfigData;
 import com.wurtzitane.vivisection.common.data.CCItemTagManager;
@@ -14,6 +21,8 @@ import com.wurtzitane.vivisection.common.data.EntityAssignmentManager;
 import com.wurtzitane.vivisection.common.data.OrganManager;
 import com.wurtzitane.vivisection.common.data.OrganPowerDefinition;
 import com.wurtzitane.vivisection.common.data.OrganPowerManager;
+import com.wurtzitane.vivisection.common.data.ParasiteDefinition;
+import com.wurtzitane.vivisection.common.data.ParasiteManager;
 import com.wurtzitane.vivisection.common.data.PreservationProfileManager;
 import com.wurtzitane.vivisection.common.data.ProjectilePayloadDefinition;
 import com.wurtzitane.vivisection.common.data.ProjectilePayloadManager;
@@ -41,11 +50,20 @@ import net.minecraft.enchantment.Enchantment;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.potion.Potion;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.EntityList;
+import net.minecraft.entity.EnumCreatureType;
+import net.minecraft.entity.monster.EntityMob;
+import net.minecraft.entity.passive.EntityAnimal;
+import net.minecraft.entity.passive.EntityWaterMob;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
+import net.minecraftforge.fml.common.registry.EntityEntry;
 
 import java.lang.reflect.Array;
 import java.lang.reflect.Field;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
@@ -124,8 +142,16 @@ final class VivisectionGroovyApis {
             return PreservationProfileManager.getAll();
         }
 
+        public Map<ResourceLocation, ParasiteDefinition> parasites() {
+            return ParasiteManager.getAll();
+        }
+
         public Map<String, List<DoctorTradeDefinition>> doctorTrades() {
             return DoctorTradeManager.getAll();
+        }
+
+        public Map<ResourceLocation, CorpseDefinition> corpses() {
+            return CorpseDefinitionManager.getAll();
         }
 
         public void registerOrganPower(
@@ -392,6 +418,322 @@ final class VivisectionGroovyApis {
 
         public void onDoctorTrade(DoctorTradeListener listener) {
             CCDoctorTradeCallbacks.register(listener);
+        }
+    }
+
+    static final class AdvancementsApi extends NamedProperty {
+
+        AdvancementsApi() {
+            super("advancements", "advancement");
+        }
+
+        public void registerJson(String id, String json) {
+            CCAdvancements.registerScriptedAdvancement(id, json);
+            log("Registered scripted advancement {}", id);
+        }
+
+        public void registerActionAdvancement(
+            String id,
+            String parentId,
+            String iconItemId,
+            String title,
+            String description,
+            String actionId
+        ) {
+            registerActionAdvancement(id, parentId, iconItemId, title, description, actionId, "task", true, false, false);
+        }
+
+        public void registerActionAdvancement(
+            String id,
+            String parentId,
+            String iconItemId,
+            String title,
+            String description,
+            String actionId,
+            String frame,
+            boolean showToast,
+            boolean announceToChat,
+            boolean hidden
+        ) {
+            CCAdvancements.registerActionAdvancement(
+                id,
+                parentId,
+                iconItemId,
+                title,
+                description,
+                actionId,
+                frame,
+                showToast,
+                announceToChat,
+                hidden
+            );
+            log("Registered scripted action advancement {} -> {}", id, actionId);
+        }
+
+        public void triggerAction(EntityPlayer player, String actionId) {
+            CCAdvancements.triggerAction(player, CCAdvancements.action(actionId));
+        }
+
+        public void triggerAction(EntityLivingBase entity, String actionId) {
+            CCAdvancements.triggerAction(entity, actionId);
+        }
+    }
+
+    static final class CorpsesApi extends NamedProperty {
+
+        CorpsesApi() {
+            super("corpses", "corpse");
+        }
+
+        public CorpseDefinitionBuilder corpse(String entityId) {
+            ResourceLocation parsedId = parseId(entityId);
+            CorpseDefinition definition = CorpseDefinitionManager.getForEntity(parsedId);
+            if (definition == null) {
+                definition = CorpseDefinitionManager.createAutoDefinition(parsedId);
+                CorpseDefinitionManager.registerScripted(definition);
+            }
+            return new CorpseDefinitionBuilder(definition);
+        }
+
+        public CorpseDefinitionBuilder generateForEntity(String entityId) {
+            ResourceLocation parsedId = parseId(entityId);
+            CorpseDefinition definition = CorpseDefinitionManager.createAutoDefinition(parsedId);
+            CorpseDefinitionManager.registerScripted(definition);
+            log("Registered scripted corpse definition for {}", entityId);
+            return new CorpseDefinitionBuilder(definition);
+        }
+
+        public int generateForClass(String fqcn) {
+            try {
+                Class<?> targetClass = Class.forName(fqcn);
+                int count = 0;
+                for (EntityEntry entityEntry : ForgeRegistries.ENTITIES.getValuesCollection()) {
+                    if (entityEntry.getEntityClass() != null && targetClass.isAssignableFrom(entityEntry.getEntityClass())) {
+                        CorpseDefinitionManager.registerScripted(CorpseDefinitionManager.createAutoDefinition(entityEntry.getRegistryName()));
+                        count++;
+                    }
+                }
+                log("Registered {} scripted corpse definitions for class {}", Integer.valueOf(count), fqcn);
+                return count;
+            } catch (ClassNotFoundException exception) {
+                throw new IllegalArgumentException("Unknown entity class " + fqcn, exception);
+            }
+        }
+
+        public int generateForNamespace(String namespace) {
+            int count = 0;
+            for (EntityEntry entityEntry : ForgeRegistries.ENTITIES.getValuesCollection()) {
+                ResourceLocation registryName = entityEntry.getRegistryName();
+                if (registryName != null && namespace.equals(registryName.getNamespace())) {
+                    CorpseDefinitionManager.registerScripted(CorpseDefinitionManager.createAutoDefinition(registryName));
+                    count++;
+                }
+            }
+            log("Registered {} scripted corpse definitions for namespace {}", Integer.valueOf(count), namespace);
+            return count;
+        }
+
+        public int generateForTag(String tag) {
+            if (tag == null || tag.trim().isEmpty()) {
+                return 0;
+            }
+            String normalized = tag.trim().toLowerCase(Locale.ROOT);
+            if (normalized.startsWith("namespace:")) {
+                return generateForNamespace(normalized.substring("namespace:".length()));
+            }
+            int count = 0;
+            for (EntityEntry entityEntry : ForgeRegistries.ENTITIES.getValuesCollection()) {
+                ResourceLocation registryName = entityEntry.getRegistryName();
+                Class<? extends net.minecraft.entity.Entity> entityClass = entityEntry.getEntityClass();
+                if (registryName == null || entityClass == null || !matchesTag(normalized, registryName, entityClass)) {
+                    continue;
+                }
+                CorpseDefinitionManager.registerScripted(CorpseDefinitionManager.createAutoDefinition(registryName));
+                count++;
+            }
+            log("Registered {} scripted corpse definitions for tag {}", Integer.valueOf(count), tag);
+            return count;
+        }
+    }
+
+    public static final class CorpseDefinitionBuilder {
+
+        private ResourceLocation id;
+        private ResourceLocation entityId;
+        private CorpseRenderMode renderMode;
+        private List<ItemStack> deterministicOutputs;
+        private List<CorpseOutputEntry> rareOutputs;
+        private CorpseProcessorProfile processorProfile;
+        private boolean autoGenerated;
+
+        private CorpseDefinitionBuilder(CorpseDefinition definition) {
+            this.id = definition.getId();
+            this.entityId = definition.getEntityId();
+            this.renderMode = definition.getRenderMode();
+            this.deterministicOutputs = new ArrayList<ItemStack>(definition.getDeterministicOutputs());
+            this.rareOutputs = new ArrayList<CorpseOutputEntry>(definition.getRareOutputs());
+            this.processorProfile = definition.getProcessorProfile();
+            this.autoGenerated = definition.isAutoGenerated();
+        }
+
+        public CorpseDefinitionBuilder renderMode(String renderMode) {
+            this.renderMode = renderMode == null ? this.renderMode : CorpseRenderMode.valueOf(renderMode.trim().toUpperCase(Locale.ROOT));
+            return commit();
+        }
+
+        public CorpseDefinitionBuilder clearDeterministicOutputs() {
+            this.deterministicOutputs.clear();
+            return commit();
+        }
+
+        public CorpseDefinitionBuilder clearByproducts() {
+            return clearDeterministicOutputs();
+        }
+
+        public CorpseDefinitionBuilder addDeterministicOutput(String itemId, int count) {
+            this.deterministicOutputs.add(stackOf(itemId, count));
+            return commit();
+        }
+
+        public CorpseDefinitionBuilder addByproduct(String itemId, int count) {
+            return addDeterministicOutput(itemId, count);
+        }
+
+        public CorpseDefinitionBuilder clearRareOutputs() {
+            this.rareOutputs.clear();
+            return commit();
+        }
+
+        public CorpseDefinitionBuilder addRareOutput(
+            String itemId,
+            int count,
+            int numerator,
+            int denominator
+        ) {
+            return addRareOutput(itemId, count, numerator, denominator, false);
+        }
+
+        public CorpseDefinitionBuilder addRareOutput(
+            String itemId,
+            int count,
+            int numerator,
+            int denominator,
+            boolean ultraRare
+        ) {
+            this.rareOutputs.add(
+                new CorpseOutputEntry(
+                    stackOf(itemId, count),
+                    Math.max(0, numerator),
+                    Math.max(1, denominator),
+                    ultraRare ? CorpseOutputTier.ULTRA_RARE : CorpseOutputTier.RARE
+                )
+            );
+            return commit();
+        }
+
+        public CorpseDefinitionBuilder processorProfile(
+            int tableProcessTicks,
+            int gtFreezerProcessTicks,
+            int gtDissectionProcessTicks,
+            int gtFreezerEuT,
+            int gtDissectionEuT
+        ) {
+            this.processorProfile = new CorpseProcessorProfile(
+                tableProcessTicks,
+                gtFreezerProcessTicks,
+                gtDissectionProcessTicks,
+                gtFreezerEuT,
+                gtDissectionEuT
+            );
+            return commit();
+        }
+
+        public CorpseDefinitionBuilder tableProcessTicks(int tableProcessTicks) {
+            this.processorProfile = new CorpseProcessorProfile(
+                Math.max(1, tableProcessTicks),
+                this.processorProfile.getGtFreezerProcessTicks(),
+                this.processorProfile.getGtDissectionProcessTicks(),
+                this.processorProfile.getGtFreezerEuT(),
+                this.processorProfile.getGtDissectionEuT()
+            );
+            return commit();
+        }
+
+        public CorpseDefinitionBuilder gtFreezerProfile(int processTicks, int euT) {
+            this.processorProfile = new CorpseProcessorProfile(
+                this.processorProfile.getTableProcessTicks(),
+                Math.max(1, processTicks),
+                this.processorProfile.getGtDissectionProcessTicks(),
+                Math.max(1, euT),
+                this.processorProfile.getGtDissectionEuT()
+            );
+            return commit();
+        }
+
+        public CorpseDefinitionBuilder gtDissectionProfile(int processTicks, int euT) {
+            this.processorProfile = new CorpseProcessorProfile(
+                this.processorProfile.getTableProcessTicks(),
+                this.processorProfile.getGtFreezerProcessTicks(),
+                Math.max(1, processTicks),
+                this.processorProfile.getGtFreezerEuT(),
+                Math.max(1, euT)
+            );
+            return commit();
+        }
+
+        public CorpseDefinitionBuilder resetToAuto() {
+            CorpseDefinition definition = CorpseDefinitionManager.createAutoDefinition(entityId);
+            this.id = definition.getId();
+            this.renderMode = definition.getRenderMode();
+            this.deterministicOutputs = new ArrayList<ItemStack>(definition.getDeterministicOutputs());
+            this.rareOutputs = new ArrayList<CorpseOutputEntry>(definition.getRareOutputs());
+            this.processorProfile = definition.getProcessorProfile();
+            this.autoGenerated = true;
+            return commit();
+        }
+
+        private CorpseDefinitionBuilder commit() {
+            CorpseDefinitionManager.registerScripted(
+                new CorpseDefinition(
+                    id,
+                    entityId,
+                    renderMode,
+                    deterministicOutputs,
+                    rareOutputs,
+                    processorProfile,
+                    autoGenerated
+                )
+            );
+            return this;
+        }
+    }
+
+    private static boolean matchesTag(
+        String normalizedTag,
+        ResourceLocation registryName,
+        Class<? extends net.minecraft.entity.Entity> entityClass
+    ) {
+        switch (normalizedTag) {
+            case "player":
+                return "minecraft:player".equals(registryName.toString()) || EntityPlayer.class.isAssignableFrom(entityClass);
+            case "animal":
+                return EntityAnimal.class.isAssignableFrom(entityClass);
+            case "water":
+            case "aquatic":
+                return EntityWaterMob.class.isAssignableFrom(entityClass);
+            case "mob":
+            case "hostile":
+                return EntityMob.class.isAssignableFrom(entityClass);
+            case "creature":
+                return EntityLivingBase.class.isAssignableFrom(entityClass)
+                    && EnumCreatureType.CREATURE.getCreatureClass().isAssignableFrom(entityClass);
+            case "ambient":
+                return EnumCreatureType.AMBIENT.getCreatureClass().isAssignableFrom(entityClass);
+            case "monster":
+            case "undead":
+                return EntityMob.class.isAssignableFrom(entityClass);
+            default:
+                return normalizedTag.equals(registryName.getNamespace()) || normalizedTag.equals(registryName.toString());
         }
     }
 

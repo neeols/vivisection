@@ -1,0 +1,28 @@
+{
+  "parent": "vivisection:marking/chest_key",
+  "display": {
+    "icon": {
+      "item": "vivisection:chest_lock"
+    },
+    "title": {
+      "translate": "advancements.vivisection.marking.soul_tie_key.title"
+    },
+    "description": {
+      "translate": "advancements.vivisection.marking.soul_tie_key.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false,
+    "x": 4.0,
+    "y": 1.0
+  },
+  "criteria": {
+    "soul_tied": {
+      "trigger": "vivisection:action",
+      "conditions": {
+        "action": "vivisection:chest_key_soul_tied"
+      }
+    }
+  }
+}

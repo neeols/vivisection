@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " I ",
+    "LGL",
+    " C "
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:dye",
+      "data": 0
+    },
+    "L": {
+      "item": "vivisection:animal_lung"
+    },
+    "G": {
+      "item": "vivisection:gills"
+    },
+    "C": {
+      "item": "minecraft:prismarine_crystals"
+    }
+  },
+  "result": {
+    "item": "vivisection:siphon_funnel",
+    "count": 1
+  }
+}

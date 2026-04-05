@@ -1,5 +1,6 @@
 package com.wurtzitane.vivisection.compat.gregtech;
 
+import com.wurtzitane.vivisection.common.advancement.CCAdvancements;
 import com.wurtzitane.vivisection.common.preservation.MedicalStorageRules;
 import com.wurtzitane.vivisection.common.preservation.MedicalStorageTier;
 import com.wurtzitane.vivisection.common.preservation.PreservationReconciler;
@@ -15,6 +16,7 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 import net.minecraftforge.items.IItemHandlerModifiable;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public final class MetaTileEntityVivisectionQuantumFreezer extends MetaTileEntityQuantumChest {
@@ -106,5 +108,27 @@ public final class MetaTileEntityVivisectionQuantumFreezer extends MetaTileEntit
         this.virtualItemStack = reconcileForStorage(this.virtualItemStack.copy());
         PreservationReconciler.reconcileHandler(this.importItems, getWorld(), MedicalStorageTier.GT_QUANTUM_FREEZER);
         PreservationReconciler.reconcileHandler(this.exportItems, getWorld(), MedicalStorageTier.GT_QUANTUM_FREEZER);
+    }
+
+    @Override
+    protected gregtech.api.gui.ModularUI createUI(net.minecraft.entity.player.EntityPlayer entityPlayer) {
+        if (entityPlayer != null && !entityPlayer.world.isRemote) {
+            CCAdvancements.onStorageAccess(entityPlayer, MedicalStorageTier.GT_QUANTUM_FREEZER, storedStacks());
+        }
+        return super.createUI(entityPlayer);
+    }
+
+    private List<ItemStack> storedStacks() {
+        List<ItemStack> stacks = new ArrayList<ItemStack>();
+        if (!this.virtualItemStack.isEmpty()) {
+            stacks.add(this.virtualItemStack);
+        }
+        for (int i = 0; i < this.importItems.getSlots(); i++) {
+            stacks.add(this.importItems.getStackInSlot(i));
+        }
+        for (int i = 0; i < this.exportItems.getSlots(); i++) {
+            stacks.add(this.exportItems.getStackInSlot(i));
+        }
+        return stacks;
     }
 }

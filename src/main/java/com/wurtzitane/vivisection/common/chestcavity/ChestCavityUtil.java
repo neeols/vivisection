@@ -1,5 +1,6 @@
 package com.wurtzitane.vivisection.common.chestcavity;
 
+import com.wurtzitane.vivisection.common.advancement.CCAdvancements;
 import com.wurtzitane.vivisection.common.config.CCConfig;
 import com.wurtzitane.vivisection.common.data.AbstractChestCavityType;
 import com.wurtzitane.vivisection.common.data.ChestCavityType;
@@ -24,11 +25,20 @@ import com.wurtzitane.vivisection.common.init.CCItems;
 import com.wurtzitane.vivisection.common.init.CCOrganScores;
 import com.wurtzitane.vivisection.common.init.CCStatusEffects;
 import com.wurtzitane.vivisection.common.inventory.ChestCavityInventory;
+import com.wurtzitane.vivisection.common.inventory.ChestCavityContainer;
+import com.wurtzitane.vivisection.common.inventory.ChestCavityExtractionContainer;
+import com.wurtzitane.vivisection.common.inventory.ChestCavityExtractionInventory;
 import com.wurtzitane.vivisection.common.parasite.ParasiteUtil;
+import com.wurtzitane.vivisection.common.network.CCNetwork;
+import com.wurtzitane.vivisection.common.network.ChestCavityScreenContextMessage;
 import com.wurtzitane.vivisection.common.util.CCOrganUtil;
+import com.wurtzitane.vivisection.common.preservation.OrganDecayUtil;
+import com.wurtzitane.vivisection.common.preservation.PreservationReconciler;
+import com.wurtzitane.vivisection.common.preservation.PreservationState;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
@@ -36,12 +46,18 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.text.ITextComponent;
+import net.minecraft.util.text.TextComponentTranslation;
+import net.minecraft.util.text.translation.I18n;
+import net.minecraft.world.WorldServer;
+import net.minecraft.server.MinecraftServer;
 
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -49,14 +65,159 @@ import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.regex.Pattern;
+
+import javax.annotation.Nullable;
 
 public final class ChestCavityUtil {
 
     public static final String COMPATIBILITY_TAG = "chestcavity:organ_compatibility";
     private static final int VANILLA_MAX_AIR = 300;
+    private static final int MAX_LABEL_LENGTH = 35;
+    private static final Pattern COLLAPSED_WHITESPACE = Pattern.compile("\\s+");
+    private static final String LABEL_ERROR_INVALID_CHARACTER =
+        "message.vivisection.chest_cavity.rename.invalid_character";
+    private static final String LABEL_ERROR_INVALID_WHITESPACE =
+        "message.vivisection.chest_cavity.rename.invalid_whitespace";
+    private static final String LABEL_ERROR_TOO_LONG =
+        "message.vivisection.chest_cavity.rename.too_long";
 
     private static final DecimalFormat SCORE_FORMAT =
         new DecimalFormat("0.###", DecimalFormatSymbols.getInstance(Locale.US));
+
+    public static final class LabelMutation {
+
+        private final String normalizedInput;
+        private final String previewName;
+        private final boolean noOp;
+        private final boolean clearsLabel;
+        private final String resultingCustomLabel;
+
+        private LabelMutation(
+            String normalizedInput,
+            String previewName,
+            boolean noOp,
+            boolean clearsLabel,
+            String resultingCustomLabel
+        ) {
+            this.normalizedInput = normalizedInput;
+            this.previewName = previewName;
+            this.noOp = noOp;
+            this.clearsLabel = clearsLabel;
+            this.resultingCustomLabel = resultingCustomLabel;
+        }
+
+        public String getNormalizedInput() {
+            return normalizedInput;
+        }
+
+        public String getPreviewName() {
+            return previewName;
+        }
+
+        public boolean isNoOp() {
+            return noOp;
+        }
+
+        public boolean clearsLabel() {
+            return clearsLabel;
+        }
+
+        public boolean setsCustomLabel() {
+            return !noOp && !clearsLabel && resultingCustomLabel != null;
+        }
+
+        public String getResultingCustomLabel() {
+            return resultingCustomLabel;
+        }
+    }
+
+    public enum LabelActionKind {
+        INVALID,
+        NO_OP,
+        RENAME,
+        RESET
+    }
+
+    public static final class LabelValidationResult {
+
+        private final String rawInput;
+        private final String normalizedInput;
+        private final String previewName;
+        private final LabelActionKind actionKind;
+        private final List<Integer> invalidCharacterIndices;
+        @Nullable
+        private final String errorTranslationKey;
+        private final boolean commitAllowed;
+        @Nullable
+        private final String resultingCustomLabel;
+
+        private LabelValidationResult(
+            String rawInput,
+            String normalizedInput,
+            String previewName,
+            LabelActionKind actionKind,
+            List<Integer> invalidCharacterIndices,
+            @Nullable String errorTranslationKey,
+            boolean commitAllowed,
+            @Nullable String resultingCustomLabel
+        ) {
+            this.rawInput = rawInput;
+            this.normalizedInput = normalizedInput;
+            this.previewName = previewName;
+            this.actionKind = actionKind;
+            this.invalidCharacterIndices = invalidCharacterIndices;
+            this.errorTranslationKey = errorTranslationKey;
+            this.commitAllowed = commitAllowed;
+            this.resultingCustomLabel = resultingCustomLabel;
+        }
+
+        public String getRawInput() {
+            return rawInput;
+        }
+
+        public String getNormalizedInput() {
+            return normalizedInput;
+        }
+
+        public String getPreviewName() {
+            return previewName;
+        }
+
+        public LabelActionKind getActionKind() {
+            return actionKind;
+        }
+
+        public List<Integer> getInvalidCharacterIndices() {
+            return invalidCharacterIndices;
+        }
+
+        @Nullable
+        public String getErrorTranslationKey() {
+            return errorTranslationKey;
+        }
+
+        public boolean isCommitAllowed() {
+            return commitAllowed;
+        }
+
+        public boolean isNoOp() {
+            return actionKind == LabelActionKind.NO_OP;
+        }
+
+        public boolean clearsLabel() {
+            return actionKind == LabelActionKind.RESET;
+        }
+
+        public boolean setsCustomLabel() {
+            return actionKind == LabelActionKind.RENAME && resultingCustomLabel != null;
+        }
+
+        @Nullable
+        public String getResultingCustomLabel() {
+            return resultingCustomLabel;
+        }
+    }
 
     private ChestCavityUtil() {
     }
@@ -75,6 +236,342 @@ public final class ChestCavityUtil {
         }
         EquipmentAugmentDefinition augment = EquipmentAugmentManager.resolve(chestStack, EntityEquipmentSlot.CHEST);
         return augment == null || augment.isObstructsOpening();
+    }
+
+    /**
+     * Vivisection attaches chest-cavity instances during {@link EntityLivingBase}
+     * construction, before {@link net.minecraft.entity.player.EntityPlayer} has its
+     * profile-backed display name fully initialized.
+     */
+    @Nullable
+    public static String tryGetEntityDisplayName(EntityLivingBase entity) {
+        if (entity == null) {
+            return null;
+        }
+        try {
+            ITextComponent displayName = entity.getDisplayName();
+            if (displayName == null) {
+                return null;
+            }
+            String unformatted = displayName.getUnformattedText();
+            if (unformatted == null) {
+                return null;
+            }
+            String normalized = COLLAPSED_WHITESPACE.matcher(unformatted).replaceAll(" ").trim();
+            return normalized.isEmpty() ? null : normalized;
+        } catch (RuntimeException ignored) {
+            return null;
+        }
+    }
+
+    @Nullable
+    public static String tryBuildDefaultChestCavityDisplayName(EntityLivingBase entity) {
+        String entityDisplayName = tryGetEntityDisplayName(entity);
+        if (entityDisplayName == null) {
+            return null;
+        }
+        return I18n.translateToLocalFormatted(
+            "container.vivisection.chest_cavity.target",
+            entityDisplayName
+        );
+    }
+
+    public static String buildDefaultChestCavityDisplayName(EntityLivingBase entity) {
+        String displayName = tryBuildDefaultChestCavityDisplayName(entity);
+        return displayName == null
+            ? I18n.translateToLocal("container.vivisection.chest_cavity")
+            : displayName;
+    }
+
+    public static String buildChestCavityTitle(EntityLivingBase entity) {
+        return buildDefaultChestCavityDisplayName(entity);
+    }
+
+    public static String buildChestCavityExtractionTitle(EntityLivingBase entity) {
+        return buildChestCavityExtractionTitle(entity, buildDefaultChestCavityDisplayName(entity), false);
+    }
+
+    public static String buildChestCavityExtractionTitle(
+        EntityLivingBase entity,
+        String effectiveDisplayName,
+        boolean customLabel
+    ) {
+        String entityDisplayName = tryGetEntityDisplayName(entity);
+        return customLabel
+            ? I18n.translateToLocalFormatted("container.vivisection.chest_cavity_extraction.custom", effectiveDisplayName)
+            : I18n.translateToLocalFormatted(
+                "container.vivisection.chest_cavity_extraction.target",
+                entityDisplayName == null
+                    ? I18n.translateToLocal("container.vivisection.chest_cavity")
+                    : entityDisplayName
+            );
+    }
+
+    public static String normalizeCavityLabelInput(String rawInput) {
+        if (rawInput == null) {
+            return "";
+        }
+        StringBuilder builder = new StringBuilder(rawInput.length());
+        for (int i = 0; i < rawInput.length(); i++) {
+            char character = rawInput.charAt(i);
+            if (character == '\u00A7') {
+                continue;
+            }
+            if (Character.isISOControl(character)) {
+                if (Character.isWhitespace(character)) {
+                    builder.append(' ');
+                }
+                continue;
+            }
+            if (Character.isWhitespace(character)) {
+                builder.append(' ');
+            } else {
+                builder.append(character);
+            }
+        }
+        String normalized = COLLAPSED_WHITESPACE.matcher(builder.toString()).replaceAll(" ").trim();
+        if (normalized.length() > MAX_LABEL_LENGTH) {
+            normalized = normalized.substring(0, MAX_LABEL_LENGTH).trim();
+        }
+        return normalized;
+    }
+
+    public static String buildCavityLabelPreview(String rawInput, String fallbackDisplayName) {
+        return analyzeLabelInput(rawInput, fallbackDisplayName, null, fallbackDisplayName).getPreviewName();
+    }
+
+    public static LabelMutation resolveLabelMutation(ChestCavityInstance chestCavity, String rawInput) {
+        LabelValidationResult analysis = analyzeLabelInput(chestCavity, rawInput);
+        return new LabelMutation(
+            analysis.getNormalizedInput(),
+            analysis.getPreviewName(),
+            !analysis.isCommitAllowed(),
+            analysis.clearsLabel(),
+            analysis.getResultingCustomLabel()
+        );
+    }
+
+    public static LabelValidationResult analyzeLabelInput(ChestCavityInstance chestCavity, String rawInput) {
+        return analyzeLabelInput(
+            rawInput,
+            buildDefaultChestCavityDisplayName(chestCavity.getOwner()),
+            chestCavity.getCustomLabel(),
+            chestCavity.getEffectiveDisplayName()
+        );
+    }
+
+    public static LabelValidationResult analyzeLabelInput(
+        String rawInput,
+        String defaultDisplayName,
+        @Nullable String currentCustomLabel,
+        String currentEffectiveDisplayName
+    ) {
+        String safeRawInput = rawInput == null ? "" : rawInput;
+        String safeDefaultDisplayName = defaultDisplayName == null ? "" : defaultDisplayName;
+        String safeCurrentEffectiveName = currentEffectiveDisplayName == null || currentEffectiveDisplayName.isEmpty()
+            ? safeDefaultDisplayName
+            : currentEffectiveDisplayName;
+        String safeCurrentCustomLabel = currentCustomLabel == null || currentCustomLabel.isEmpty()
+            ? null
+            : currentCustomLabel;
+
+        if (safeRawInput.equals(safeDefaultDisplayName)) {
+            boolean canReset = safeCurrentCustomLabel != null;
+            return new LabelValidationResult(
+                safeRawInput,
+                safeRawInput,
+                safeDefaultDisplayName,
+                canReset ? LabelActionKind.RESET : LabelActionKind.NO_OP,
+                Collections.emptyList(),
+                canReset ? null : "message.vivisection.chest_cavity.rename.unchanged",
+                canReset,
+                null
+            );
+        }
+
+        LabelNormalizationAnalysis normalization = analyzeLabelNormalization(safeRawInput);
+        if (!normalization.invalidCharacterIndices.isEmpty()) {
+            return new LabelValidationResult(
+                safeRawInput,
+                normalization.normalizedInput,
+                normalization.normalizedInput.isEmpty()
+                    ? safeDefaultDisplayName
+                    : normalization.normalizedInput,
+                LabelActionKind.INVALID,
+                Collections.unmodifiableList(new ArrayList<Integer>(normalization.invalidCharacterIndices)),
+                normalization.errorTranslationKey,
+                false,
+                null
+            );
+        }
+
+        if (normalization.normalizedInput.isEmpty() || normalization.normalizedInput.equals(safeDefaultDisplayName)) {
+            boolean canReset = safeCurrentCustomLabel != null;
+            return new LabelValidationResult(
+                safeRawInput,
+                normalization.normalizedInput,
+                safeDefaultDisplayName,
+                canReset ? LabelActionKind.RESET : LabelActionKind.NO_OP,
+                Collections.emptyList(),
+                canReset ? null : "message.vivisection.chest_cavity.rename.unchanged",
+                canReset,
+                null
+            );
+        }
+
+        boolean noOp = safeCurrentCustomLabel != null
+            ? safeCurrentCustomLabel.equals(normalization.normalizedInput)
+            : safeCurrentEffectiveName.equals(normalization.normalizedInput);
+        return new LabelValidationResult(
+            safeRawInput,
+            normalization.normalizedInput,
+            normalization.normalizedInput,
+            noOp ? LabelActionKind.NO_OP : LabelActionKind.RENAME,
+            Collections.emptyList(),
+            noOp ? "message.vivisection.chest_cavity.rename.unchanged" : null,
+            !noOp,
+            noOp ? safeCurrentCustomLabel : normalization.normalizedInput
+        );
+    }
+
+    public static List<ITextComponent> buildInspectionLines(ChestCavityInstance chestCavity) {
+        return buildInspectionLines(buildDisplaySnapshot(chestCavity));
+    }
+
+    public static List<ITextComponent> buildIdentifierInspectionLines(ChestCavityInstance chestCavity) {
+        return buildIdentifierInspectionLines(buildDisplaySnapshot(chestCavity));
+    }
+
+    public static List<ITextComponent> buildInspectionLines(ChestCavityDisplaySnapshot snapshot) {
+        List<ITextComponent> lines = new ArrayList<ITextComponent>();
+        lines.add(new TextComponentTranslation(
+            "message.vivisection.chest_cavity.inspect.cavity",
+            snapshot.getEffectiveDisplayName()
+        ));
+        lines.add(new TextComponentTranslation(
+            "message.vivisection.chest_cavity.inspect.label",
+            new TextComponentTranslation(
+                snapshot.hasCustomLabel()
+                    ? "message.vivisection.chest_cavity.inspect.label.custom"
+                    : "message.vivisection.chest_cavity.inspect.label.default"
+            )
+        ));
+        lines.add(new TextComponentTranslation(
+            "message.vivisection.chest_cavity.inspect.access",
+            new TextComponentTranslation(
+                snapshot.isChestLocked()
+                    ? "message.vivisection.chest_cavity.inspect.access.locked"
+                    : "message.vivisection.chest_cavity.inspect.access.editable"
+            )
+        ));
+        appendMarkedByLine(lines, snapshot);
+        return lines;
+    }
+
+    public static List<ITextComponent> buildIdentifierInspectionLines(ChestCavityDisplaySnapshot snapshot) {
+        List<ITextComponent> lines = new ArrayList<ITextComponent>();
+        lines.add(new TextComponentTranslation(
+            "message.vivisection.chest_cavity.inspect.cavity",
+            snapshot.getEffectiveDisplayName()
+        ));
+        lines.add(new TextComponentTranslation(
+            "message.vivisection.chest_cavity.inspect.label",
+            new TextComponentTranslation(
+                snapshot.hasCustomLabel()
+                    ? "message.vivisection.chest_cavity.inspect.label.custom"
+                    : "message.vivisection.chest_cavity.inspect.label.default"
+            )
+        ));
+        appendMarkedByLine(lines, snapshot);
+        return lines;
+    }
+
+    private static void appendMarkedByLine(List<ITextComponent> lines, ChestCavityDisplaySnapshot snapshot) {
+        switch (snapshot.getLabelAuthorState()) {
+            case REVEALED:
+                lines.add(new TextComponentTranslation(
+                    "message.vivisection.chest_cavity.inspect.marked_by",
+                    snapshot.getLabelAuthorName()
+                ));
+                break;
+            case CONCEALED:
+                lines.add(new TextComponentTranslation(
+                    "message.vivisection.chest_cavity.inspect.marked_by",
+                    new TextComponentTranslation("message.vivisection.chest_cavity.inspect.author.concealed")
+                ));
+                break;
+            case NONE:
+            default:
+                lines.add(new TextComponentTranslation(
+                    "message.vivisection.chest_cavity.inspect.marked_by",
+                    new TextComponentTranslation("message.vivisection.chest_cavity.inspect.author.none")
+                ));
+                break;
+        }
+    }
+
+    public static ChestCavityDisplaySnapshot buildDisplaySnapshot(ChestCavityInstance chestCavity) {
+        return buildDisplaySnapshot(
+            chestCavity.getChestCavityType(),
+            chestCavity.getCompatibilityId(),
+            snapshotInventory(chestCavity.getInventory()),
+            chestCavity.getInventory().size(),
+            chestCavity.getEquipmentAugmentId(),
+            chestCavity.getEffectiveDisplayName(),
+            chestCavity.hasCustomLabel(),
+            chestCavity.isChestLocked(),
+            chestCavity.hasLabelAuthor()
+                ? (chestCavity.isLabelAuthorRevealed()
+                    ? ChestCavityDisplaySnapshot.LabelAuthorState.REVEALED
+                    : ChestCavityDisplaySnapshot.LabelAuthorState.CONCEALED)
+                : ChestCavityDisplaySnapshot.LabelAuthorState.NONE,
+            chestCavity.isLabelAuthorRevealed() && chestCavity.getLabelAuthorName() != null
+                ? chestCavity.getLabelAuthorName()
+                : ""
+        );
+    }
+
+    public static void syncOpenScreenContexts(ChestCavityInstance chestCavity) {
+        if (!(chestCavity.getOwner().world instanceof WorldServer)) {
+            return;
+        }
+        MinecraftServer server = ((WorldServer) chestCavity.getOwner().world).getMinecraftServer();
+        if (server == null) {
+            return;
+        }
+        for (EntityPlayerMP player : server.getPlayerList().getPlayers()) {
+            if (player.openContainer instanceof ChestCavityContainer) {
+                ChestCavityContainer container = (ChestCavityContainer) player.openContainer;
+                if (container.getInstance() == chestCavity) {
+                    CCNetwork.CHANNEL.sendTo(
+                        new ChestCavityScreenContextMessage(
+                            player.openContainer.windowId,
+                            container.getChestInventory().size(),
+                            false,
+                            container.getChestInventory().getDisplayName().getUnformattedText(),
+                            chestCavity.getOwner().getDisplayName().getUnformattedText(),
+                            chestCavity
+                        ),
+                        player
+                    );
+                }
+            } else if (player.openContainer instanceof ChestCavityExtractionContainer) {
+                ChestCavityExtractionContainer container = (ChestCavityExtractionContainer) player.openContainer;
+                if (container.getExtractionInventory().getInstance() == chestCavity) {
+                    CCNetwork.CHANNEL.sendTo(
+                        new ChestCavityScreenContextMessage(
+                            player.openContainer.windowId,
+                            ChestCavityExtractionInventory.SIZE,
+                            true,
+                            container.getExtractionInventory().getDisplayName().getUnformattedText(),
+                            chestCavity.getOwner().getDisplayName().getUnformattedText(),
+                            chestCavity
+                        ),
+                        player
+                    );
+                }
+            }
+        }
     }
 
     /**
@@ -445,11 +942,14 @@ public final class ChestCavityUtil {
         if (itemStack.isEmpty()) {
             return 1;
         }
-        if (EnchantmentHelper.getEnchantmentLevel(CCEnchantments.MALPRACTICE, itemStack) > 0) {
+        if (CCConfig.INSTANCE.ENABLE_MALPRACTICE_DEGRADATION_EFFECTS
+            && EnchantmentHelper.getEnchantmentLevel(CCEnchantments.MALPRACTICE, itemStack) > 0) {
             return 0;
         }
 
-        int oNegative = EnchantmentHelper.getEnchantmentLevel(CCEnchantments.O_NEGATIVE, itemStack);
+        int oNegative = CCConfig.INSTANCE.ENABLE_O_NEGATIVE_COMPATIBILITY_EFFECTS
+            ? EnchantmentHelper.getEnchantmentLevel(CCEnchantments.O_NEGATIVE, itemStack)
+            : 0;
         int ownership = 0;
         NBTTagCompound tag = itemStack.getTagCompound();
         if (tag != null && tag.hasKey(COMPATIBILITY_TAG, 10)) {
@@ -566,7 +1066,8 @@ public final class ChestCavityUtil {
             Map<Integer, ItemStack> organsToKeep = new HashMap<Integer, ItemStack>();
             for (int i = 0; i < chestCavity.getInventory().size(); i++) {
                 ItemStack organ = chestCavity.getInventory().getStack(i);
-                if (EnchantmentHelper.getEnchantmentLevel(CCEnchantments.O_NEGATIVE, organ) >= 2) {
+                if (CCConfig.INSTANCE.ENABLE_O_NEGATIVE_COMPATIBILITY_EFFECTS
+                    && EnchantmentHelper.getEnchantmentLevel(CCEnchantments.O_NEGATIVE, organ) >= 2) {
                     organsToKeep.put(Integer.valueOf(i), organ.copy());
                 }
             }
@@ -652,6 +1153,9 @@ public final class ChestCavityUtil {
     public static void onTick(ChestCavityInstance chestCavity) {
         boolean augmentChanged = chestCavity.reconcileEquipmentAugment();
         if (augmentChanged) {
+            if (chestCavity.getEquipmentAugmentId() != null) {
+                CCAdvancements.triggerAction(chestCavity.getOwner(), CCAdvancements.ACTION_AUGMENT_EQUIPPED);
+            }
             evaluateChestCavity(chestCavity);
         }
         if (!isEffectivelyOpened(chestCavity)) {
@@ -663,8 +1167,33 @@ public final class ChestCavityUtil {
         if (ParasiteUtil.tickParasites(chestCavity.getOwner(), chestCavity)) {
             evaluateChestCavity(chestCavity);
         }
+        applyDecayMaintenance(chestCavity);
         organUpdate(chestCavity);
         ChestCavityEntityAccess.persist(chestCavity);
+    }
+
+    private static void applyDecayMaintenance(ChestCavityInstance chestCavity) {
+        if (chestCavity == null || chestCavity.getOwner().world.isRemote || chestCavity.getOwner().ticksExisted % 40 != 0) {
+            return;
+        }
+        float complicationPressure = 0.0F;
+        for (int i = 0; i < chestCavity.getInventory().physicalSize(); i++) {
+            PreservationState state = PreservationReconciler.getState(chestCavity.getInventory().getPhysicalStack(i));
+            complicationPressure += OrganDecayUtil.getComplicationPressure(state);
+        }
+        if (complicationPressure <= 0.0F) {
+            return;
+        }
+        if (complicationPressure >= 0.25F) {
+            chestCavity.getOwner().addPotionEffect(
+                new PotionEffect(CCStatusEffects.ORGAN_REJECTION, 40 + Math.round(complicationPressure * 30.0F), 0, false, true)
+            );
+        }
+        if (complicationPressure >= 0.6F) {
+            chestCavity.getOwner().addPotionEffect(
+                new PotionEffect(net.minecraft.init.MobEffects.POISON, 20 + Math.round(complicationPressure * 20.0F), 0, false, true)
+            );
+        }
     }
 
     public static void organUpdate(ChestCavityInstance chestCavity) {
@@ -711,7 +1240,12 @@ public final class ChestCavityUtil {
         UUID compatibilityId,
         List<ItemStack> stacks,
         int visibleSlotCount,
-        ResourceLocation equipmentAugmentId
+        ResourceLocation equipmentAugmentId,
+        String effectiveDisplayName,
+        boolean customLabel,
+        boolean chestLocked,
+        ChestCavityDisplaySnapshot.LabelAuthorState labelAuthorState,
+        String labelAuthorName
     ) {
         Map<ResourceLocation, Float> organScores = new LinkedHashMap<ResourceLocation, Float>();
         Map<ResourceLocation, Float> organPowers = new LinkedHashMap<ResourceLocation, Float>();
@@ -749,8 +1283,22 @@ public final class ChestCavityUtil {
             Collections.unmodifiableMap(organPowers),
             Collections.unmodifiableList(resolvedPowers),
             Collections.unmodifiableList(findActiveSynergies(chestCavityType, temporaryInventory)),
-            Collections.unmodifiableList(ParasiteUtil.summarizeParasites(temporaryInventory, false))
+            Collections.unmodifiableList(ParasiteUtil.summarizeParasites(temporaryInventory, false)),
+            effectiveDisplayName,
+            customLabel,
+            chestLocked,
+            labelAuthorState,
+            labelAuthorName == null ? "" : labelAuthorName
         );
+    }
+
+    private static List<ItemStack> snapshotInventory(ChestCavityInventory inventory) {
+        List<ItemStack> stacks = new ArrayList<ItemStack>(inventory.physicalSize());
+        for (int i = 0; i < inventory.physicalSize(); i++) {
+            ItemStack stack = inventory.getPhysicalStack(i);
+            stacks.add(stack.isEmpty() ? ItemStack.EMPTY : stack.copy());
+        }
+        return stacks;
     }
 
     private static void accumulateInventoryScores(
@@ -769,7 +1317,9 @@ public final class ChestCavityUtil {
                 continue;
             }
 
-            float stackScale = Math.min(((float) itemStack.getCount()) / ((float) itemStack.getMaxStackSize()), 1.0F);
+            PreservationState preservationState = PreservationReconciler.getState(itemStack);
+            float stackScale = Math.min(((float) itemStack.getCount()) / ((float) itemStack.getMaxStackSize()), 1.0F)
+                * OrganDecayUtil.getEffectivenessMultiplier(preservationState);
             for (Map.Entry<ResourceLocation, Float> entry : data.organScores.entrySet()) {
                 addOrganScore(entry.getKey(), entry.getValue().floatValue() * stackScale, organScores);
             }
@@ -777,6 +1327,10 @@ public final class ChestCavityUtil {
                 addOrganScore(entry.getKey(), entry.getValue().floatValue() * stackScale, organPowers);
             }
             ParasiteUtil.applyParasiteModifiers(data, itemStack, organScores, organPowers, stackScale);
+            float decayIncompatibility = OrganDecayUtil.getIncompatibilityPenalty(preservationState);
+            if (decayIncompatibility > 0.0F) {
+                addOrganScore(CCOrganScores.INCOMPATIBILITY, decayIncompatibility, organScores);
+            }
 
             if (collectLiveEffects && chestCavity != null && itemStack.getItem() instanceof OrganOnHitListener) {
                 chestCavity.mutableOnHitListeners().add(
@@ -819,6 +1373,111 @@ public final class ChestCavityUtil {
     private static void addOrganScore(ResourceLocation scoreId, float value, Map<ResourceLocation, Float> organScores) {
         Float current = organScores.get(scoreId);
         organScores.put(scoreId, Float.valueOf((current == null ? 0.0F : current.floatValue()) + value));
+    }
+
+    private static LabelNormalizationAnalysis analyzeLabelNormalization(String rawInput) {
+        List<NormalizedLabelToken> normalizedTokens = new ArrayList<NormalizedLabelToken>(rawInput.length());
+        LinkedHashSet<Integer> invalidCharacterIndices = new LinkedHashSet<Integer>();
+        String errorTranslationKey = null;
+
+        for (int i = 0; i < rawInput.length(); i++) {
+            char character = rawInput.charAt(i);
+            if (character == '\u00A7') {
+                invalidCharacterIndices.add(Integer.valueOf(i));
+                if (errorTranslationKey == null) {
+                    errorTranslationKey = LABEL_ERROR_INVALID_CHARACTER;
+                }
+                continue;
+            }
+            if (Character.isISOControl(character)) {
+                if (Character.isWhitespace(character)) {
+                    invalidCharacterIndices.add(Integer.valueOf(i));
+                    if (errorTranslationKey == null) {
+                        errorTranslationKey = LABEL_ERROR_INVALID_WHITESPACE;
+                    }
+                    normalizedTokens.add(new NormalizedLabelToken(i, ' '));
+                } else {
+                    invalidCharacterIndices.add(Integer.valueOf(i));
+                    if (errorTranslationKey == null) {
+                        errorTranslationKey = LABEL_ERROR_INVALID_CHARACTER;
+                    }
+                }
+                continue;
+            }
+            normalizedTokens.add(new NormalizedLabelToken(i, Character.isWhitespace(character) ? ' ' : character));
+        }
+
+        List<NormalizedLabelToken> collapsedTokens = new ArrayList<NormalizedLabelToken>(normalizedTokens.size());
+        for (NormalizedLabelToken token : normalizedTokens) {
+            if (token.character == ' ') {
+                if (collapsedTokens.isEmpty() || collapsedTokens.get(collapsedTokens.size() - 1).character == ' ') {
+                    invalidCharacterIndices.add(Integer.valueOf(token.sourceIndex));
+                    if (errorTranslationKey == null) {
+                        errorTranslationKey = LABEL_ERROR_INVALID_WHITESPACE;
+                    }
+                    continue;
+                }
+            }
+            collapsedTokens.add(token);
+        }
+
+        while (!collapsedTokens.isEmpty() && collapsedTokens.get(collapsedTokens.size() - 1).character == ' ') {
+            NormalizedLabelToken removed = collapsedTokens.remove(collapsedTokens.size() - 1);
+            invalidCharacterIndices.add(Integer.valueOf(removed.sourceIndex));
+            if (errorTranslationKey == null) {
+                errorTranslationKey = LABEL_ERROR_INVALID_WHITESPACE;
+            }
+        }
+
+        if (collapsedTokens.size() > MAX_LABEL_LENGTH) {
+            for (int i = MAX_LABEL_LENGTH; i < collapsedTokens.size(); i++) {
+                invalidCharacterIndices.add(Integer.valueOf(collapsedTokens.get(i).sourceIndex));
+            }
+            if (errorTranslationKey == null) {
+                errorTranslationKey = LABEL_ERROR_TOO_LONG;
+            }
+            collapsedTokens = new ArrayList<NormalizedLabelToken>(collapsedTokens.subList(0, MAX_LABEL_LENGTH));
+        }
+
+        StringBuilder normalizedBuilder = new StringBuilder(collapsedTokens.size());
+        for (NormalizedLabelToken token : collapsedTokens) {
+            normalizedBuilder.append(token.character);
+        }
+
+        return new LabelNormalizationAnalysis(
+            normalizedBuilder.toString(),
+            new ArrayList<Integer>(invalidCharacterIndices),
+            errorTranslationKey
+        );
+    }
+
+    private static final class NormalizedLabelToken {
+
+        private final int sourceIndex;
+        private final char character;
+
+        private NormalizedLabelToken(int sourceIndex, char character) {
+            this.sourceIndex = sourceIndex;
+            this.character = character;
+        }
+    }
+
+    private static final class LabelNormalizationAnalysis {
+
+        private final String normalizedInput;
+        private final List<Integer> invalidCharacterIndices;
+        @Nullable
+        private final String errorTranslationKey;
+
+        private LabelNormalizationAnalysis(
+            String normalizedInput,
+            List<Integer> invalidCharacterIndices,
+            @Nullable String errorTranslationKey
+        ) {
+            this.normalizedInput = normalizedInput;
+            this.invalidCharacterIndices = invalidCharacterIndices;
+            this.errorTranslationKey = errorTranslationKey;
+        }
     }
 
     private static void applyOrganSynergies(
@@ -936,7 +1595,9 @@ public final class ChestCavityUtil {
                 continue;
             }
 
-            float stackScale = Math.min(((float) itemStack.getCount()) / ((float) itemStack.getMaxStackSize()), 1.0F);
+            PreservationState preservationState = PreservationReconciler.getState(itemStack);
+            float stackScale = Math.min(((float) itemStack.getCount()) / ((float) itemStack.getMaxStackSize()), 1.0F)
+                * OrganDecayUtil.getEffectivenessMultiplier(preservationState);
             for (Map.Entry<ResourceLocation, Float> entry : data.organScores.entrySet()) {
                 addOrganScore(entry.getKey(), entry.getValue().floatValue() * stackScale, organScores);
             }
@@ -944,6 +1605,10 @@ public final class ChestCavityUtil {
                 addOrganScore(entry.getKey(), entry.getValue().floatValue() * stackScale, organPowers);
             }
             ParasiteUtil.applyParasiteModifiers(data, itemStack, organScores, organPowers, stackScale);
+            float decayIncompatibility = OrganDecayUtil.getIncompatibilityPenalty(preservationState);
+            if (decayIncompatibility > 0.0F) {
+                addOrganScore(CCOrganScores.INCOMPATIBILITY, decayIncompatibility, organScores);
+            }
             if (!data.pseudoOrgan && getCompatibilityLevel(compatibilityId, itemStack) < 1) {
                 addOrganScore(CCOrganScores.INCOMPATIBILITY, 1.0F, organScores);
             }

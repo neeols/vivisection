@@ -1,0 +1,28 @@
+{
+  "parent": "vivisection:root",
+  "display": {
+    "icon": {
+      "item": "vivisection:inner_furnace"
+    },
+    "title": {
+      "translate": "advancements.vivisection.biomancy.ability.title"
+    },
+    "description": {
+      "translate": "advancements.vivisection.biomancy.ability.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false,
+    "x": -5.0,
+    "y": 6.0
+  },
+  "criteria": {
+    "activated": {
+      "trigger": "vivisection:action",
+      "conditions": {
+        "action": "vivisection:ability_activated"
+      }
+    }
+  }
+}

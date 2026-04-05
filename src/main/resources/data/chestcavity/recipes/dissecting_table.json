@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PIP",
+    "COC",
+    "PSP"
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:planks"
+    },
+    "I": {
+      "item": "minecraft:iron_nugget"
+    },
+    "C": {
+      "item": "minecraft:paper"
+    },
+    "O": {
+      "item": "vivisection:chest_opener"
+    },
+    "S": {
+      "item": "minecraft:wooden_slab"
+    }
+  },
+  "result": {
+    "item": "vivisection:dissecting_table",
+    "count": 1
+  }
+}

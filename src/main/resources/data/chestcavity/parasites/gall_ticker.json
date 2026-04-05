@@ -1,0 +1,33 @@
+{
+  "behavior": "gall_ticker",
+  "host_tags": [
+    "chestcavity:digestive",
+    "chestcavity:detoxification"
+  ],
+  "preferred_host_tags": [
+    "chestcavity:detoxification"
+  ],
+  "infection_source_tags": [
+    "chestcavity:rotten_food",
+    "chestcavity:raw_meat"
+  ],
+  "move_interval": 260,
+  "per_host_limit": 1,
+  "hidden_until_stage": 0,
+  "base_growth": 0.013,
+  "stage_one_progress": 0.16,
+  "stage_two_progress": 0.38,
+  "stage_three_progress": 0.68,
+  "terminal_progress": 1.0,
+  "needle_reduction": 0.3,
+  "detox_reduction": 0.3,
+  "detox_suppression_ticks": 800,
+  "immunosuppressant_suppression_ticks": 500,
+  "immunosuppressant_growth": 0.1,
+  "needle_cure_threshold": 0.18,
+  "score_modifiers": [
+    {"id":"chestcavity:detoxification","value":-0.45},
+    {"id":"chestcavity:filtration","value":-0.25},
+    {"id":"chestcavity:metabolism","value":-0.15}
+  ]
+}

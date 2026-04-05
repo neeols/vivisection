@@ -3,6 +3,8 @@ package com.wurtzitane.vivisection.common.init;
 import com.wurtzitane.vivisection.Tags;
 import com.wurtzitane.vivisection.common.block.BlockOrganFreezer;
 import com.wurtzitane.vivisection.common.block.BlockOrganFridge;
+import com.wurtzitane.vivisection.common.block.BlockDissectingTable;
+import com.wurtzitane.vivisection.common.corpse.TileEntityDissectingTable;
 import com.wurtzitane.vivisection.common.item.ItemMedicalStorageBlock;
 import com.wurtzitane.vivisection.common.storage.TileEntityOrganFreezer;
 import com.wurtzitane.vivisection.common.storage.TileEntityOrganFridge;
@@ -25,6 +27,7 @@ public final class CCBlocks {
 
     public static final Block ORGAN_FRIDGE = register("organ_fridge", new BlockOrganFridge(), "tooltip.vivisection.organ_fridge");
     public static final Block ORGAN_FREEZER = register("organ_freezer", new BlockOrganFreezer(), "tooltip.vivisection.organ_freezer");
+    public static final Block DISSECTING_TABLE = register("dissecting_table", new BlockDissectingTable(), "tooltip.vivisection.dissecting_table");
 
     private CCBlocks() {
     }
@@ -40,6 +43,7 @@ public final class CCBlocks {
     public static void registerTileEntities() {
         registerTileEntity("organ_fridge", TileEntityOrganFridge.class);
         registerTileEntity("organ_freezer", TileEntityOrganFreezer.class);
+        registerTileEntity("dissecting_table", TileEntityDissectingTable.class);
     }
 
     public static void registerModels() {
@@ -55,6 +59,7 @@ public final class CCBlocks {
 
         ItemMedicalStorageBlock itemBlock = new ItemMedicalStorageBlock(block, tooltipKey);
         itemBlock.setRegistryName(block.getRegistryName());
+        itemBlock.setCreativeTab(CCCreativeTabs.ORGANS);
         BLOCK_ITEMS.add(itemBlock);
         return block;
     }

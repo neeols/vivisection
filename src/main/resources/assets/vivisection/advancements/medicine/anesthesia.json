@@ -1,0 +1,42 @@
+{
+  "parent": "vivisection:root",
+  "display": {
+    "icon": {
+      "item": "vivisection:anesthesia_needle"
+    },
+    "title": {
+      "translate": "advancements.vivisection.medicine.anesthesia.title"
+    },
+    "description": {
+      "translate": "advancements.vivisection.medicine.anesthesia.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false,
+    "x": -1.0,
+    "y": 4.0
+  },
+  "criteria": {
+    "drink_draught": {
+      "trigger": "consume_item",
+      "conditions": {
+        "item": {
+          "item": "vivisection:anesthesia_draught"
+        }
+      }
+    },
+    "needle_treatment": {
+      "trigger": "vivisection:action",
+      "conditions": {
+        "action": "vivisection:treatment_anesthesia"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "drink_draught",
+      "needle_treatment"
+    ]
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "parent": "vivisection:biomancy/deep_adaptation",
+  "display": {
+    "icon": {
+      "item": "vivisection:mana_reactor"
+    },
+    "title": {
+      "translate": "advancements.vivisection.biomancy.strange_biology.title"
+    },
+    "description": {
+      "translate": "advancements.vivisection.biomancy.strange_biology.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true,
+    "x": -4.0,
+    "y": 10.0
+  },
+  "criteria": {
+    "mana_reactor": {
+      "trigger": "inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "vivisection:mana_reactor"
+          }
+        ]
+      }
+    },
+    "gas_turbine": {
+      "trigger": "inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "vivisection:gas_turbine"
+          }
+        ]
+      }
+    },
+    "water_generator": {
+      "trigger": "inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "vivisection:water_generator"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "mana_reactor",
+      "gas_turbine",
+      "water_generator"
+    ]
+  ]
+}

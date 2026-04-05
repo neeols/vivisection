@@ -270,6 +270,14 @@
     "data/chestcavity/projectile_payloads/venom_projectile.json"
   ],
   "parasites": [
+    "data/chestcavity/parasites/threadworm.json",
+    "data/chestcavity/parasites/hooklung.json",
+    "data/chestcavity/parasites/leechheart.json",
+    "data/chestcavity/parasites/nerve_mite.json",
+    "data/chestcavity/parasites/brood_cyst.json",
+    "data/chestcavity/parasites/gall_ticker.json",
+    "data/chestcavity/parasites/frost_mold.json",
+    "data/chestcavity/parasites/crown_parasite.json",
     "data/chestcavity/parasites/gill_fluke.json",
     "data/chestcavity/parasites/blood_leech.json",
     "data/chestcavity/parasites/gut_worm.json"
@@ -294,8 +302,15 @@
     "data/chestcavity/doctor_trades/apprentice_sell_anesthesia_needle.json",
     "data/chestcavity/doctor_trades/apprentice_sell_immunosuppressant.json",
     "data/chestcavity/doctor_trades/journeyman_sell_organ_fridge.json",
+    "data/chestcavity/doctor_trades/expert_sell_o_negative_book.json",
     "data/chestcavity/doctor_trades/expert_sell_organ_freezer.json",
     "data/chestcavity/doctor_trades/master_sell_surgical_book.json"
+  ],
+  "corpses": [
+    "data/chestcavity/corpses/player.json",
+    "data/chestcavity/corpses/cow.json",
+    "data/chestcavity/corpses/zombie.json",
+    "data/chestcavity/corpses/skeleton.json"
   ],
   "itemAliases": {
     "minecraft:charcoal": {

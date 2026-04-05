@@ -1,0 +1,28 @@
+{
+  "parent": "vivisection:marking/identifier",
+  "display": {
+    "icon": {
+      "item": "vivisection:chest_cavity_identifier"
+    },
+    "title": {
+      "translate": "advancements.vivisection.marking.label_cavity.title"
+    },
+    "description": {
+      "translate": "advancements.vivisection.marking.label_cavity.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false,
+    "x": 0.0,
+    "y": 0.0
+  },
+  "criteria": {
+    "labeled": {
+      "trigger": "vivisection:action",
+      "conditions": {
+        "action": "vivisection:label_applied"
+      }
+    }
+  }
+}

@@ -31,6 +31,7 @@ public class SurgicalEnchantment extends Enchantment {
     protected boolean canApplyTogether(Enchantment other) {
         return super.canApplyTogether(other)
             && other != CCEnchantments.TOMOPHOBIA
+            && other != CCEnchantments.MALPRACTICE
             && other != Enchantments.LOOTING;
     }
 }

@@ -1,0 +1,18 @@
+{
+  "id": "vivisection:skeleton",
+  "entity": "minecraft:skeleton",
+  "renderMode": "ENTITY",
+  "rareOutputs": [
+    {
+      "item": "vivisection:withered_rib",
+      "count": 1,
+      "numerator": 1,
+      "denominator": 50
+    }
+  ],
+  "tableProcessTicks": 45,
+  "gtFreezerProcessTicks": 200,
+  "gtDissectionProcessTicks": 110,
+  "gtFreezerEuT": 120,
+  "gtDissectionEuT": 480
+}

@@ -1,5 +1,6 @@
 package com.wurtzitane.vivisection.common.item;
 
+import com.wurtzitane.vivisection.common.advancement.CCAdvancements;
 import com.wurtzitane.vivisection.common.init.CCStatusEffects;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
@@ -22,6 +23,7 @@ public final class AnesthesiaNeedleItem extends CCBaseItem {
             return true;
         }
         applyAnesthesia(target);
+        CCAdvancements.triggerAction(playerIn, CCAdvancements.ACTION_TREATMENT_ANESTHESIA);
         consumeNeedle(stack, playerIn);
         return true;
     }
@@ -31,6 +33,7 @@ public final class AnesthesiaNeedleItem extends CCBaseItem {
         ItemStack stack = playerIn.getHeldItem(handIn);
         if (!worldIn.isRemote) {
             applyAnesthesia(playerIn);
+            CCAdvancements.triggerAction(playerIn, CCAdvancements.ACTION_TREATMENT_ANESTHESIA);
             consumeNeedle(stack, playerIn);
         }
         return new ActionResult<ItemStack>(EnumActionResult.SUCCESS, stack);

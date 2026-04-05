@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " I ",
+    "LPL",
+    " G "
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_bars"
+    },
+    "L": {
+      "item": "vivisection:animal_lung"
+    },
+    "P": {
+      "item": "vivisection:piston_muscle"
+    },
+    "G": {
+      "item": "vivisection:gas_bladder"
+    }
+  },
+  "result": {
+    "item": "vivisection:compressor_lung",
+    "count": 1
+  }
+}

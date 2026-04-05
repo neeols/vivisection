@@ -1,0 +1,28 @@
+{
+  "parent": "vivisection:marking/chest_key",
+  "display": {
+    "icon": {
+      "item": "vivisection:chest_lock"
+    },
+    "title": {
+      "translate": "advancements.vivisection.marking.lock_cavity.title"
+    },
+    "description": {
+      "translate": "advancements.vivisection.marking.lock_cavity.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false,
+    "x": 2.0,
+    "y": 0.0
+  },
+  "criteria": {
+    "locked": {
+      "trigger": "vivisection:action",
+      "conditions": {
+        "action": "vivisection:chest_key_locked"
+      }
+    }
+  }
+}

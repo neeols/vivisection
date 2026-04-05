@@ -1,0 +1,28 @@
+{
+  "parent": "vivisection:gregtech/super_freezer",
+  "display": {
+    "icon": {
+      "item": "vivisection:organ_freezer"
+    },
+    "title": {
+      "translate": "advancements.vivisection.gregtech.quantum_freezer.title"
+    },
+    "description": {
+      "translate": "advancements.vivisection.gregtech.quantum_freezer.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true,
+    "x": 11.0,
+    "y": 2.0
+  },
+  "criteria": {
+    "preserved": {
+      "trigger": "vivisection:action",
+      "conditions": {
+        "action": "vivisection:preservation_gt_quantum_freezer"
+      }
+    }
+  }
+}

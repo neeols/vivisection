@@ -6,6 +6,7 @@ import com.wurtzitane.vivisection.common.chestcavity.ChestCavityEntityAccess;
 import com.wurtzitane.vivisection.common.chestcavity.ChestCavityInstance;
 import com.wurtzitane.vivisection.common.chestcavity.ChestCavityPlayerFileStorage;
 import com.wurtzitane.vivisection.common.config.CCConfig;
+import com.wurtzitane.vivisection.common.corpse.CorpseDeathTracker;
 import com.wurtzitane.vivisection.common.item.ChestOpenerItem;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
@@ -34,6 +35,9 @@ public final class CCChestCavityEvents {
 
     @SubscribeEvent
     public static void onPlayerClone(PlayerEvent.Clone event) {
+        if (CorpseDeathTracker.consumeAuthoritativePlayerClone(event.getOriginal().getPersistentID())) {
+            return;
+        }
         ChestCavityEntityAccess.getOrCreate(event.getEntityPlayer())
             .copyFrom(ChestCavityEntityAccess.getOrCreate(event.getOriginal()));
     }

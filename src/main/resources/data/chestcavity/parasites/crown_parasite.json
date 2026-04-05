@@ -1,0 +1,37 @@
+{
+  "behavior": "crown_parasite",
+  "host_tags": [
+    "chestcavity:nervous",
+    "chestcavity:circulatory"
+  ],
+  "preferred_host_tags": [
+    "chestcavity:nervous"
+  ],
+  "infection_source_tags": [
+    "chestcavity:rotten_food",
+    "chestcavity:raw_meat"
+  ],
+  "move_interval": 420,
+  "per_host_limit": 1,
+  "hidden_until_stage": 2,
+  "base_growth": 0.008,
+  "stage_one_progress": 0.22,
+  "stage_two_progress": 0.5,
+  "stage_three_progress": 0.8,
+  "terminal_progress": 1.0,
+  "needle_reduction": 0.35,
+  "detox_reduction": 0.05,
+  "immunosuppressant_suppression_ticks": 700,
+  "immunosuppressant_growth": 0.12,
+  "needle_cure_threshold": 0.12,
+  "score_modifiers": [
+    {"id":"chestcavity:health","value":-0.15},
+    {"id":"chestcavity:incompatibility","value":0.5},
+    {"id":"chestcavity:nerves","value":-0.15}
+  ],
+  "power_modifiers": [
+    {"id":"chestcavity:hydro_drawing","value":0.25},
+    {"id":"chestcavity:funnel_propulsion","value":0.25},
+    {"id":"chestcavity:abyssal_gaze","value":0.25}
+  ]
+}

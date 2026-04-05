@@ -11,6 +11,10 @@ public final class PreservationState {
     private final FreshnessBand freshnessBand;
     private final boolean stable;
     private final boolean preserved;
+    private final boolean contaminated;
+    private final boolean biologySuspended;
+    private final int freezeCycles;
+    private final float integrityLoss;
 
     public PreservationState(
         boolean tracked,
@@ -19,7 +23,11 @@ public final class PreservationState {
         long totalDecayTicks,
         FreshnessBand freshnessBand,
         boolean stable,
-        boolean preserved
+        boolean preserved,
+        boolean contaminated,
+        boolean biologySuspended,
+        int freezeCycles,
+        float integrityLoss
     ) {
         this.tracked = tracked;
         this.profileId = profileId;
@@ -28,6 +36,10 @@ public final class PreservationState {
         this.freshnessBand = freshnessBand;
         this.stable = stable;
         this.preserved = preserved;
+        this.contaminated = contaminated;
+        this.biologySuspended = biologySuspended;
+        this.freezeCycles = freezeCycles;
+        this.integrityLoss = integrityLoss;
     }
 
     public boolean isTracked() {
@@ -58,17 +70,43 @@ public final class PreservationState {
         return preserved;
     }
 
-    public double getRemainingFraction() {
+    public boolean isContaminated() {
+        return contaminated;
+    }
+
+    public boolean isBiologySuspended() {
+        return biologySuspended;
+    }
+
+    public int getFreezeCycles() {
+        return freezeCycles;
+    }
+
+    public float getIntegrityLoss() {
+        return integrityLoss;
+    }
+
+    public double getAgeFraction() {
         if (stable || totalDecayTicks <= 0L) {
-            return 1.0D;
+            return freshnessBand == FreshnessBand.RUINED ? 1.0D : 0.0D;
         }
-        double remaining = 1.0D - (ageTicks / (double) totalDecayTicks);
-        if (remaining < 0.0D) {
+        double fraction = ageTicks / (double) totalDecayTicks;
+        if (fraction < 0.0D) {
             return 0.0D;
         }
-        if (remaining > 1.0D) {
+        if (fraction > 1.0D) {
             return 1.0D;
         }
-        return remaining;
+        return fraction;
+    }
+
+    public double getRemainingFraction() {
+        return 1.0D - getAgeFraction();
+    }
+
+    public boolean isSpoilingOrWorse() {
+        return freshnessBand == FreshnessBand.SPOILING
+            || freshnessBand == FreshnessBand.NECROTIC
+            || freshnessBand == FreshnessBand.RUINED;
     }
 }

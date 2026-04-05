@@ -1,0 +1,53 @@
+{
+  "parent": "vivisection:storage/organ_box",
+  "display": {
+    "icon": {
+      "item": "minecraft:emerald"
+    },
+    "title": {
+      "translate": "advancements.vivisection.storage.doctor_trade.title"
+    },
+    "description": {
+      "translate": "advancements.vivisection.storage.doctor_trade.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false,
+    "x": 7.0,
+    "y": 0.0
+  },
+  "criteria": {
+    "organ_box": {
+      "trigger": "villager_trade",
+      "conditions": {
+        "item": {
+          "item": "vivisection:organ_box"
+        }
+      }
+    },
+    "organ_fridge": {
+      "trigger": "villager_trade",
+      "conditions": {
+        "item": {
+          "item": "vivisection:organ_fridge"
+        }
+      }
+    },
+    "organ_freezer": {
+      "trigger": "villager_trade",
+      "conditions": {
+        "item": {
+          "item": "vivisection:organ_freezer"
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "organ_box",
+      "organ_fridge",
+      "organ_freezer"
+    ]
+  ]
+}

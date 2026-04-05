@@ -1,0 +1,28 @@
+{
+  "parent": "vivisection:root",
+  "display": {
+    "icon": {
+      "item": "vivisection:chest_opener"
+    },
+    "title": {
+      "translate": "advancements.vivisection.surgery.chest_opener.title"
+    },
+    "description": {
+      "translate": "advancements.vivisection.surgery.chest_opener.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false,
+    "x": -4.0,
+    "y": -2.0
+  },
+  "criteria": {
+    "unlock_recipe": {
+      "trigger": "recipe_unlocked",
+      "conditions": {
+        "recipe": "vivisection:chest_opener"
+      }
+    }
+  }
+}

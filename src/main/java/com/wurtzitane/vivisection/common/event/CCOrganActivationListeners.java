@@ -1,11 +1,14 @@
 package com.wurtzitane.vivisection.common.event;
 
+import com.wurtzitane.vivisection.common.advancement.CCAdvancements;
 import com.wurtzitane.vivisection.common.chestcavity.ChestCavityInstance;
 import com.wurtzitane.vivisection.common.chestcavity.ChestCavityUtil;
 import com.wurtzitane.vivisection.common.config.CCConfig;
 import com.wurtzitane.vivisection.common.data.CCStaticData;
+import com.wurtzitane.vivisection.common.enchantment.CCEnchantmentUtil;
 import com.wurtzitane.vivisection.common.init.CCOrganScores;
 import com.wurtzitane.vivisection.common.init.CCStatusEffects;
+import com.wurtzitane.vivisection.common.parasite.ParasiteUtil;
 import com.wurtzitane.vivisection.common.util.CCOrganUtil;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
@@ -60,8 +63,16 @@ public final class CCOrganActivationListeners {
         if (activation == null) {
             return false;
         }
+        if (!ParasiteUtil.beforeAbilityActivation(scoreId, chestCavity)) {
+            return false;
+        }
+        CCEnchantmentUtil.AbilityActivationSnapshot enchantSnapshot = CCEnchantmentUtil.beforeAbilityActivation(chestCavity);
+        if (enchantSnapshot.isBlocked()) {
+            return false;
+        }
 
         activation.accept(chestCavity.getOwner(), chestCavity);
+        CCEnchantmentUtil.afterAbilityActivation(chestCavity.getOwner(), enchantSnapshot);
         return true;
     }
 
@@ -90,6 +101,7 @@ public final class CCOrganActivationListeners {
         float explosionYield = chestCavity.getOrganScore(CCOrganScores.EXPLOSIVE);
         ChestCavityUtil.destroyOrgansWithKey(chestCavity, CCOrganScores.EXPLOSIVE);
         CCOrganUtil.explode(entity, explosionYield);
+        awardAbility(entity);
         if (entity.isEntityAlive()) {
             entity.addPotionEffect(
                 new PotionEffect(CCStatusEffects.EXPLOSION_COOLDOWN, CCConfig.INSTANCE.EXPLOSION_COOLDOWN, 0, false, false)
@@ -108,6 +120,7 @@ public final class CCOrganActivationListeners {
             new PotionEffect(CCStatusEffects.DRAGON_BREATH_COOLDOWN, CCConfig.INSTANCE.DRAGON_BREATH_COOLDOWN, 0, false, false)
         );
         chestCavity.getProjectileQueue().add(CCOrganUtil::spawnDragonBreath);
+        awardAbility(entity);
     }
 
     private static void activateDragonBombs(EntityLivingBase entity, ChestCavityInstance chestCavity) {
@@ -116,6 +129,7 @@ public final class CCOrganActivationListeners {
             return;
         }
         CCOrganUtil.queueDragonBombs(entity, chestCavity, projectiles);
+        awardAbility(entity);
     }
 
     private static void activateForcefulSpit(EntityLivingBase entity, ChestCavityInstance chestCavity) {
@@ -124,6 +138,7 @@ public final class CCOrganActivationListeners {
             return;
         }
         CCOrganUtil.queueForcefulSpit(entity, chestCavity, projectiles);
+        awardAbility(entity);
     }
 
     private static void activateFurnacePowered(EntityLivingBase entity, ChestCavityInstance chestCavity) {
@@ -148,6 +163,7 @@ public final class CCOrganActivationListeners {
         entity.removePotionEffect(CCStatusEffects.FURNACE_POWER);
         entity.addPotionEffect(new PotionEffect(CCStatusEffects.FURNACE_POWER, duration, amplifier, false, false));
         CCOrganUtil.consumeHeldItem(entity, fuel.hand);
+        awardAbility(entity);
     }
 
     private static void activateIronRepair(EntityLivingBase entity, ChestCavityInstance chestCavity) {
@@ -177,6 +193,7 @@ public final class CCOrganActivationListeners {
             )
         );
         CCOrganUtil.consumeHeldItem(entity, material.hand);
+        awardAbility(entity);
     }
 
     private static void activateGhastly(EntityLivingBase entity, ChestCavityInstance chestCavity) {
@@ -185,6 +202,7 @@ public final class CCOrganActivationListeners {
             return;
         }
         CCOrganUtil.queueGhastlyFireballs(entity, chestCavity, ghastly);
+        awardAbility(entity);
     }
 
     private static void activateGrazing(EntityLivingBase entity, ChestCavityInstance chestCavity) {
@@ -221,6 +239,7 @@ public final class CCOrganActivationListeners {
         }
 
         entity.addPotionEffect(new PotionEffect(CCStatusEffects.RUMINATING, duration, 0, false, false));
+        awardAbility(entity);
     }
 
     private static void activatePyromancy(EntityLivingBase entity, ChestCavityInstance chestCavity) {
@@ -229,6 +248,7 @@ public final class CCOrganActivationListeners {
             return;
         }
         CCOrganUtil.queuePyromancyFireballs(entity, chestCavity, pyromancy);
+        awardAbility(entity);
     }
 
     private static void activateShulkerBullets(EntityLivingBase entity, ChestCavityInstance chestCavity) {
@@ -237,6 +257,7 @@ public final class CCOrganActivationListeners {
             return;
         }
         CCOrganUtil.queueShulkerBullets(entity, chestCavity, shulkerBullets);
+        awardAbility(entity);
     }
 
     private static void activateSilk(EntityLivingBase entity, ChestCavityInstance chestCavity) {
@@ -247,7 +268,12 @@ public final class CCOrganActivationListeners {
 
         if (CCOrganUtil.spinWeb(entity, chestCavity, silk)) {
             entity.addPotionEffect(new PotionEffect(CCStatusEffects.SILK_COOLDOWN, CCConfig.INSTANCE.SILK_COOLDOWN, 0, false, false));
+            awardAbility(entity);
         }
+    }
+
+    private static void awardAbility(EntityLivingBase entity) {
+        CCAdvancements.triggerAction(entity, CCAdvancements.ACTION_ABILITY_ACTIVATED);
     }
 
     private static HeldItemContext findFuel(EntityLivingBase entity) {

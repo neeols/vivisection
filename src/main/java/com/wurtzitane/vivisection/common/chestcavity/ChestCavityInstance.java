@@ -7,6 +7,7 @@ import com.wurtzitane.vivisection.common.data.OrganPowerDefinition;
 import com.wurtzitane.vivisection.common.data.ProjectilePayloadDefinition;
 import com.wurtzitane.vivisection.common.event.OrganOnHitContext;
 import com.wurtzitane.vivisection.common.inventory.ChestCavityInventory;
+import com.wurtzitane.vivisection.common.parasite.ParasiteUtil;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.item.EntityEnderCrystal;
 import net.minecraft.inventory.EntityEquipmentSlot;
@@ -41,6 +42,14 @@ public final class ChestCavityInstance implements IInventoryChangedListener {
     private static final String METABOLISM_REMAINDER_TAG = "MetabolismRemainder";
     private static final String FURNACE_PROGRESS_TAG = "FurnaceProgress";
     private static final String PHOTOSYNTHESIS_PROGRESS_TAG = "PhotosynthesisProgress";
+    private static final String CUSTOM_NAME_TAG = "CustomName";
+    private static final String LABEL_AUTHOR_TAG = "LabelAuthor";
+    private static final String LABEL_AUTHOR_NAME_TAG = "Name";
+    private static final String LABEL_AUTHOR_REVEALED_TAG = "Revealed";
+    private static final String LEGACY_CHEST_LOCKED_TAG = "ChestLocked";
+    private static final String LOCK_STATE_TAG = "LockState";
+    private static final String LOCKING_KEY_UUID_TAG = "LockingKeyUuid";
+    private static final String METADATA_REVISION_TAG = "MetadataRevision";
 
     private final EntityLivingBase owner;
     private final ChestCavityInventory inventory = new ChestCavityInventory();
@@ -72,6 +81,17 @@ public final class ChestCavityInstance implements IInventoryChangedListener {
     private int dormantOverflowCount;
     private String equipmentSignature = "";
     @Nullable
+    private String customName;
+    @Nullable
+    private UUID labelAuthorUuid;
+    @Nullable
+    private String labelAuthorName;
+    private boolean labelAuthorRevealed;
+    private ChestCavityLockState lockState = ChestCavityLockState.UNLOCKED;
+    @Nullable
+    private UUID lockingKeyUuid;
+    private int metadataRevision;
+    @Nullable
     private EntityEnderCrystal connectedCrystal;
 
     public ChestCavityInstance(EntityLivingBase owner, ChestCavityResolution resolution) {
@@ -80,6 +100,7 @@ public final class ChestCavityInstance implements IInventoryChangedListener {
         this.inventory.setInstance(this);
         this.inventory.addInventoryChangeListener(this);
         setResolution(resolution);
+        syncInventoryDisplayName();
         reconcileEquipmentAugment();
         ChestCavityUtil.evaluateChestCavity(this);
     }
@@ -214,6 +235,161 @@ public final class ChestCavityInstance implements IInventoryChangedListener {
         return dormantOverflowCount;
     }
 
+    public boolean hasCustomName() {
+        return hasCustomLabel();
+    }
+
+    public boolean hasCustomLabel() {
+        return customName != null && !customName.isEmpty();
+    }
+
+    @Nullable
+    public String getCustomName() {
+        return getCustomLabel();
+    }
+
+    @Nullable
+    public String getCustomLabel() {
+        return customName;
+    }
+
+    public void setCustomName(@Nullable String customName) {
+        setCustomLabel(customName);
+    }
+
+    public void setCustomLabel(@Nullable String customName) {
+        String normalized = ChestCavityUtil.normalizeCavityLabelInput(customName);
+        if (normalized.isEmpty() || normalized.equals(ChestCavityUtil.buildDefaultChestCavityDisplayName(owner))) {
+            this.customName = null;
+        } else {
+            this.customName = normalized;
+        }
+        syncInventoryDisplayName();
+    }
+
+    public void clearCustomLabel() {
+        this.customName = null;
+        syncInventoryDisplayName();
+    }
+
+    public boolean hasLabelAuthor() {
+        return labelAuthorUuid != null && labelAuthorName != null && !labelAuthorName.isEmpty();
+    }
+
+    @Nullable
+    public UUID getLabelAuthorUuid() {
+        return labelAuthorUuid;
+    }
+
+    @Nullable
+    public String getLabelAuthorName() {
+        return labelAuthorName;
+    }
+
+    public boolean isLabelAuthorRevealed() {
+        return hasLabelAuthor() && labelAuthorRevealed;
+    }
+
+    public void setLabelAuthor(@Nullable UUID uuid, @Nullable String name, boolean revealed) {
+        if (uuid == null || name == null || name.trim().isEmpty()) {
+            clearLabelAuthor();
+            return;
+        }
+        this.labelAuthorUuid = uuid;
+        this.labelAuthorName = name.trim();
+        this.labelAuthorRevealed = revealed;
+    }
+
+    public void clearLabelAuthor() {
+        this.labelAuthorUuid = null;
+        this.labelAuthorName = null;
+        this.labelAuthorRevealed = false;
+    }
+
+    public boolean revealLabelAuthor() {
+        if (!hasLabelAuthor() || labelAuthorRevealed) {
+            return false;
+        }
+        this.labelAuthorRevealed = true;
+        return true;
+    }
+
+    public boolean isChestLocked() {
+        return lockState.isLocked();
+    }
+
+    public ChestCavityLockState getChestLockState() {
+        return lockState;
+    }
+
+    public boolean isKeyedLocked() {
+        return lockState == ChestCavityLockState.KEYED;
+    }
+
+    public boolean isAdminLocked() {
+        return lockState == ChestCavityLockState.ADMIN;
+    }
+
+    @Nullable
+    public UUID getLockingKeyUuid() {
+        return lockingKeyUuid;
+    }
+
+    public boolean isLockedByKey(@Nullable UUID keyUuid) {
+        return keyUuid != null && isKeyedLocked() && keyUuid.equals(lockingKeyUuid);
+    }
+
+    public boolean setKeyedLock(UUID keyUuid) {
+        if (keyUuid == null) {
+            return false;
+        }
+        if (this.lockState == ChestCavityLockState.KEYED && keyUuid.equals(this.lockingKeyUuid)) {
+            return false;
+        }
+        this.lockState = ChestCavityLockState.KEYED;
+        this.lockingKeyUuid = keyUuid;
+        return true;
+    }
+
+    public boolean setAdminLock() {
+        if (this.lockState == ChestCavityLockState.ADMIN) {
+            return false;
+        }
+        this.lockState = ChestCavityLockState.ADMIN;
+        this.lockingKeyUuid = null;
+        return true;
+    }
+
+    public boolean clearLock() {
+        if (this.lockState == ChestCavityLockState.UNLOCKED && this.lockingKeyUuid == null) {
+            return false;
+        }
+        this.lockState = ChestCavityLockState.UNLOCKED;
+        this.lockingKeyUuid = null;
+        return true;
+    }
+
+    public int getMetadataRevision() {
+        return metadataRevision;
+    }
+
+    public int incrementMetadataRevision() {
+        metadataRevision++;
+        return metadataRevision;
+    }
+
+    public String getEffectiveDisplayName() {
+        return hasCustomLabel() ? customName : ChestCavityUtil.buildDefaultChestCavityDisplayName(owner);
+    }
+
+    public String getDisplayName() {
+        return getEffectiveDisplayName();
+    }
+
+    public String getExtractionDisplayName() {
+        return ChestCavityUtil.buildChestCavityExtractionTitle(owner, getEffectiveDisplayName(), hasCustomLabel());
+    }
+
     @Nullable
     public ResourceLocation getEquipmentAugmentId() {
         return equipmentAugmentId;
@@ -225,11 +401,13 @@ public final class ChestCavityInstance implements IInventoryChangedListener {
         EquipmentAugmentDefinition augment =
             EquipmentAugmentManager.resolve(chestEquipment, EntityEquipmentSlot.CHEST);
         int newActiveSlotCount = ChestCavityInventory.BASE_ACTIVE_SIZE + (augment == null ? 0 : augment.getExtraActiveSlots());
+        newActiveSlotCount -= ParasiteUtil.getCapacityPressureSlots(this.inventory);
+        int normalizedActiveSlotCount = ChestCavityInventory.normalizeVisibleSlotCount(newActiveSlotCount);
 
-        boolean changed = !newSignature.equals(this.equipmentSignature) || newActiveSlotCount != this.activeSlotCount;
+        boolean changed = !newSignature.equals(this.equipmentSignature) || normalizedActiveSlotCount != this.activeSlotCount;
         this.equipmentSignature = newSignature;
         this.equipmentAugmentId = augment == null ? null : augment.getId();
-        this.activeSlotCount = Math.max(ChestCavityInventory.BASE_ACTIVE_SIZE, Math.min(ChestCavityInventory.PHYSICAL_SIZE, newActiveSlotCount));
+        this.activeSlotCount = normalizedActiveSlotCount;
         this.inventory.setVisibleSlotCount(this.activeSlotCount);
         this.dormantOverflowCount = this.inventory.getDormantSlotCount();
         return changed;
@@ -251,12 +429,20 @@ public final class ChestCavityInstance implements IInventoryChangedListener {
         this.activeSlotCount = other.activeSlotCount;
         this.dormantOverflowCount = other.dormantOverflowCount;
         this.equipmentSignature = other.equipmentSignature;
+        this.customName = other.customName;
+        this.labelAuthorUuid = other.labelAuthorUuid;
+        this.labelAuthorName = other.labelAuthorName;
+        this.labelAuthorRevealed = other.labelAuthorRevealed;
+        this.lockState = other.lockState;
+        this.lockingKeyUuid = other.lockingKeyUuid;
+        this.metadataRevision = other.metadataRevision;
         this.connectedCrystal = null;
         this.projectileQueue.clear();
         this.powerProgress.clear();
         this.powerProgress.putAll(other.powerProgress);
         this.inventory.runWithoutCallbacks(() -> this.inventory.copyFrom(other.inventory));
         this.inventory.setVisibleSlotCount(this.activeSlotCount);
+        syncInventoryDisplayName();
         oldOrganScores.clear();
         organScores.clear();
         oldOrganPowers.clear();
@@ -281,6 +467,23 @@ public final class ChestCavityInstance implements IInventoryChangedListener {
         chestCavityTag.setFloat(METABOLISM_REMAINDER_TAG, metabolismRemainder);
         chestCavityTag.setInteger(FURNACE_PROGRESS_TAG, furnaceProgress);
         chestCavityTag.setInteger(PHOTOSYNTHESIS_PROGRESS_TAG, photosynthesisProgress);
+        if (hasCustomLabel()) {
+            chestCavityTag.setString(CUSTOM_NAME_TAG, customName);
+        }
+        if (hasCustomLabel() && hasLabelAuthor()) {
+            NBTTagCompound labelAuthorTag = new NBTTagCompound();
+            labelAuthorTag.setUniqueId("Uuid", labelAuthorUuid);
+            labelAuthorTag.setString(LABEL_AUTHOR_NAME_TAG, labelAuthorName);
+            labelAuthorTag.setBoolean(LABEL_AUTHOR_REVEALED_TAG, labelAuthorRevealed);
+            chestCavityTag.setTag(LABEL_AUTHOR_TAG, labelAuthorTag);
+        }
+        if (lockState != ChestCavityLockState.UNLOCKED) {
+            chestCavityTag.setString(LOCK_STATE_TAG, lockState.name());
+            if (lockState == ChestCavityLockState.KEYED && lockingKeyUuid != null) {
+                chestCavityTag.setUniqueId(LOCKING_KEY_UUID_TAG, lockingKeyUuid);
+            }
+        }
+        chestCavityTag.setInteger(METADATA_REVISION_TAG, metadataRevision);
         entityTag.setTag(ROOT_TAG, chestCavityTag);
     }
 
@@ -308,6 +511,28 @@ public final class ChestCavityInstance implements IInventoryChangedListener {
         this.projectileCooldown = 0;
         this.furnaceProgress = chestCavityTag.getInteger(FURNACE_PROGRESS_TAG);
         this.photosynthesisProgress = chestCavityTag.getInteger(PHOTOSYNTHESIS_PROGRESS_TAG);
+        setCustomLabel(chestCavityTag.hasKey(CUSTOM_NAME_TAG, 8) ? chestCavityTag.getString(CUSTOM_NAME_TAG) : null);
+        if (hasCustomLabel() && chestCavityTag.hasKey(LABEL_AUTHOR_TAG, 10)) {
+            NBTTagCompound labelAuthorTag = chestCavityTag.getCompoundTag(LABEL_AUTHOR_TAG);
+            this.labelAuthorUuid = labelAuthorTag.hasUniqueId("Uuid") ? labelAuthorTag.getUniqueId("Uuid") : null;
+            this.labelAuthorName = labelAuthorTag.hasKey(LABEL_AUTHOR_NAME_TAG, 8)
+                ? normalizeAuthorName(labelAuthorTag.getString(LABEL_AUTHOR_NAME_TAG))
+                : null;
+            this.labelAuthorRevealed = labelAuthorTag.getBoolean(LABEL_AUTHOR_REVEALED_TAG);
+            if (!hasLabelAuthor()) {
+                clearLabelAuthor();
+            }
+        } else {
+            clearLabelAuthor();
+        }
+        this.lockState = readLockState(chestCavityTag);
+        this.lockingKeyUuid = this.lockState == ChestCavityLockState.KEYED && chestCavityTag.hasUniqueId(LOCKING_KEY_UUID_TAG)
+            ? chestCavityTag.getUniqueId(LOCKING_KEY_UUID_TAG)
+            : null;
+        if (this.lockState == ChestCavityLockState.KEYED && this.lockingKeyUuid == null) {
+            this.lockState = ChestCavityLockState.ADMIN;
+        }
+        this.metadataRevision = Math.max(0, chestCavityTag.getInteger(METADATA_REVISION_TAG));
         this.connectedCrystal = null;
         this.projectileQueue.clear();
         this.powerProgress.clear();
@@ -316,6 +541,7 @@ public final class ChestCavityInstance implements IInventoryChangedListener {
         } else {
             inventory.runWithoutCallbacks(() -> inventory.copyFrom(chestCavityType.getDefaultChestCavity()));
         }
+        repairCorruptOpenedState();
         reconcileEquipmentAugment();
         ChestCavityUtil.evaluateChestCavity(this);
     }
@@ -329,6 +555,29 @@ public final class ChestCavityInstance implements IInventoryChangedListener {
     private void setResolution(ChestCavityResolution resolution) {
         this.resolution = resolution;
         this.chestCavityType = resolution.getType();
+    }
+
+    /**
+     * Older broken mob states could persist non-player entities as opened with an
+     * empty cavity payload, which makes untouched villagers and other assigned
+     * mobs tick as if every organ had been removed. Treat that as corrupted load
+     * state and restore the default closed cavity instead of letting the mob die
+     * immediately from bogus missing-organ penalties.
+     */
+    private void repairCorruptOpenedState() {
+        if (owner instanceof net.minecraft.entity.player.EntityPlayer
+            || !opened
+            || !resolution.isAssigned()
+            || !inventory.isEmpty()
+            || chestCavityType.getDefaultChestCavity().isEmpty()) {
+            return;
+        }
+
+        opened = false;
+        heartBleedTimer = 0;
+        bloodPoisonTimer = 0;
+        liverTimer = 0;
+        inventory.runWithoutCallbacks(() -> inventory.copyFrom(chestCavityType.getDefaultChestCavity()));
     }
 
     void setOpenedInternal(boolean opened) {
@@ -453,5 +702,35 @@ public final class ChestCavityInstance implements IInventoryChangedListener {
             return "";
         }
         return stack.getItem().getRegistryName().toString() + "#" + stack.getMetadata();
+    }
+
+    @Nullable
+    private static String normalizeAuthorName(@Nullable String authorName) {
+        if (authorName == null) {
+            return null;
+        }
+        String normalized = authorName.trim();
+        return normalized.isEmpty() ? null : normalized;
+    }
+
+    private void syncInventoryDisplayName() {
+        if (hasCustomLabel()) {
+            inventory.setDisplayName(customName);
+            return;
+        }
+        inventory.setDisplayName(ChestCavityUtil.tryBuildDefaultChestCavityDisplayName(owner));
+    }
+
+    private static ChestCavityLockState readLockState(NBTTagCompound chestCavityTag) {
+        if (chestCavityTag.hasKey(LOCK_STATE_TAG, 8)) {
+            try {
+                return ChestCavityLockState.valueOf(chestCavityTag.getString(LOCK_STATE_TAG));
+            } catch (IllegalArgumentException ignored) {
+                return ChestCavityLockState.UNLOCKED;
+            }
+        }
+        return chestCavityTag.getBoolean(LEGACY_CHEST_LOCKED_TAG)
+            ? ChestCavityLockState.ADMIN
+            : ChestCavityLockState.UNLOCKED;
     }
 }

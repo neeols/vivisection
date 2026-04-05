@@ -1,5 +1,7 @@
 package com.wurtzitane.vivisection.common.item;
 
+import com.wurtzitane.vivisection.common.advancement.CCAdvancements;
+import com.wurtzitane.vivisection.common.preservation.MedicalStorageTier;
 import com.wurtzitane.vivisection.common.storage.OrganBoxInventory;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.entity.player.EntityPlayer;
@@ -24,7 +26,9 @@ public final class OrganBoxItem extends CCBaseItem {
     public ActionResult<ItemStack> onItemRightClick(World worldIn, EntityPlayer playerIn, EnumHand handIn) {
         ItemStack stack = playerIn.getHeldItem(handIn);
         if (!worldIn.isRemote && !stack.isEmpty()) {
-            playerIn.displayGUIChest(new OrganBoxInventory(playerIn, handIn));
+            OrganBoxInventory inventory = new OrganBoxInventory(playerIn, handIn);
+            CCAdvancements.onStorageAccess(playerIn, MedicalStorageTier.ORGAN_BOX, inventory);
+            playerIn.displayGUIChest(inventory);
         }
         return new ActionResult<ItemStack>(EnumActionResult.SUCCESS, stack);
     }

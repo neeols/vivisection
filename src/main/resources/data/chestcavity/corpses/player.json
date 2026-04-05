@@ -1,0 +1,10 @@
+{
+  "id": "vivisection:player",
+  "entity": "minecraft:player",
+  "renderMode": "ENTITY",
+  "tableProcessTicks": 60,
+  "gtFreezerProcessTicks": 200,
+  "gtDissectionProcessTicks": 120,
+  "gtFreezerEuT": 120,
+  "gtDissectionEuT": 480
+}

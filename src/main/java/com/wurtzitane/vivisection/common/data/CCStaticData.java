@@ -1,6 +1,7 @@
 package com.wurtzitane.vivisection.common.data;
 
 import com.wurtzitane.vivisection.Vivisection;
+import com.wurtzitane.vivisection.common.corpse.CorpseDefinitionManager;
 
 import java.io.IOException;
 import java.util.Collections;
@@ -44,6 +45,7 @@ public final class CCStaticData {
             GENERATED_TYPE_MANAGER.load(manifest, typeSerializer, externalDataPacks.getTypes());
             ChestCavityTypes.rebuild(DEFAULT_TYPE_MANAGER, GENERATED_TYPE_MANAGER);
             ENTITY_ASSIGNMENT_MANAGER.load(manifest, compatibilityResolver, externalDataPacks.getEntityAssignments());
+            CorpseDefinitionManager.load(manifest, compatibilityResolver, externalDataPacks.getCorpses(), ENTITY_ASSIGNMENT_MANAGER);
             loaded = true;
             logSummary();
         } catch (IOException exception) {
@@ -89,6 +91,11 @@ public final class CCStaticData {
             Integer.valueOf(GENERATED_TYPE_MANAGER.size()),
             Integer.valueOf(ENTITY_ASSIGNMENT_MANAGER.size()),
             Integer.valueOf(externalDataPacks.totalResources())
+        );
+        Vivisection.LOGGER.info(
+            "Retained corpse load: definitions={} (external={}).",
+            Integer.valueOf(CorpseDefinitionManager.size()),
+            Integer.valueOf(externalDataPacks.getCorpses().size())
         );
         List<String> prunedEntries = manifest == null || manifest.pruning == null || manifest.pruning.entries == null
             ? Collections.<String>emptyList()

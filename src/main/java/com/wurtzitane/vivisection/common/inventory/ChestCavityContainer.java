@@ -1,20 +1,26 @@
 package com.wurtzitane.vivisection.common.inventory;
 
+import com.wurtzitane.vivisection.common.advancement.CCAdvancements;
 import com.wurtzitane.vivisection.common.chestcavity.ChestCavityInstance;
 import com.wurtzitane.vivisection.common.data.ChestCavityType;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.InventoryPlayer;
+import net.minecraft.inventory.ClickType;
 import net.minecraft.inventory.Container;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.text.TextComponentTranslation;
 
 public final class ChestCavityContainer extends Container {
 
+    private final EntityPlayer player;
     private final ChestCavityInstance instance;
     private final ChestCavityType chestCavityType;
     private final ChestCavityInventory chestInventory;
     private final int chestSlotCount;
     private final boolean enforceUsability;
+    private final CCAdvancements.CavityInventorySnapshot openingSnapshot;
+    private long lastLockedFeedbackTick = Long.MIN_VALUE;
 
     private ChestCavityContainer(
         InventoryPlayer playerInventory,
@@ -24,17 +30,20 @@ public final class ChestCavityContainer extends Container {
         String title,
         boolean enforceUsability
     ) {
+        this.player = playerInventory.player;
         this.instance = instance;
         this.chestCavityType = chestCavityType;
         this.chestInventory = chestInventory;
         this.chestInventory.setDisplayName(title);
+        this.chestInventory.setVisibleSlotCount(this.chestInventory.getSizeInventory());
         this.chestSlotCount = this.chestInventory.getSizeInventory();
         this.enforceUsability = enforceUsability;
         if (enforceUsability) {
             this.chestInventory.openInventory(playerInventory.player);
         }
+        this.openingSnapshot = CCAdvancements.capture(this.chestInventory);
 
-        int rows = this.chestSlotCount / 9;
+        int rows = ChestCavityInventory.rowCountForVisibleSlots(this.chestSlotCount);
         int playerInventoryOffset = (rows - 4) * 18;
 
         for (int row = 0; row < rows; ++row) {
@@ -120,6 +129,10 @@ public final class ChestCavityContainer extends Container {
 
     @Override
     public ItemStack transferStackInSlot(EntityPlayer playerIn, int index) {
+        if (this.chestInventory.isLockedForMutation()) {
+            sendLockedFeedback(playerIn);
+            return ItemStack.EMPTY;
+        }
         ItemStack copiedStack = ItemStack.EMPTY;
         Slot slot = this.inventorySlots.get(index);
 
@@ -147,6 +160,9 @@ public final class ChestCavityContainer extends Container {
 
     @Override
     public boolean canMergeSlot(ItemStack stack, Slot slotIn) {
+        if (this.chestInventory.isLockedForMutation() && slotIn instanceof ChestCavitySlot) {
+            return false;
+        }
         if (slotIn instanceof ChestCavitySlot && !slotIn.isItemValid(stack)) {
             return false;
         }
@@ -154,13 +170,44 @@ public final class ChestCavityContainer extends Container {
     }
 
     @Override
+    public ItemStack slotClick(int slotId, int dragType, ClickType clickTypeIn, EntityPlayer player) {
+        if (this.chestInventory.isLockedForMutation()
+            && slotId >= 0
+            && slotId < this.chestSlotCount) {
+            sendLockedFeedback(player);
+            return ItemStack.EMPTY;
+        }
+        return super.slotClick(slotId, dragType, clickTypeIn, player);
+    }
+
+    @Override
+    public boolean canDragIntoSlot(Slot slotIn) {
+        return !(slotIn instanceof ChestCavitySlot) || !this.chestInventory.isLockedForMutation();
+    }
+
+    @Override
     public void onContainerClosed(EntityPlayer playerIn) {
         super.onContainerClosed(playerIn);
         if (instance != null) {
+            CCAdvancements.awardCavityMutation(this.player, this.openingSnapshot, this.chestInventory);
             instance.refreshOrganScores();
         }
         if (enforceUsability) {
             this.chestInventory.closeInventory(playerIn);
+        }
+    }
+
+    private void sendLockedFeedback(EntityPlayer player) {
+        long currentTick = player.world.getTotalWorldTime();
+        if (currentTick == lastLockedFeedbackTick) {
+            return;
+        }
+        lastLockedFeedbackTick = currentTick;
+        if (!player.world.isRemote) {
+            player.sendStatusMessage(
+                new TextComponentTranslation("message.vivisection.chest_cavity.locked_mutation_blocked"),
+                true
+            );
         }
     }
 
@@ -181,7 +228,14 @@ public final class ChestCavityContainer extends Container {
 
         @Override
         public boolean isItemValid(ItemStack stack) {
-            return chestCavityType == null || !chestCavityType.isSlotForbidden(this.getSlotIndex());
+            ChestCavityInventory inventory = (ChestCavityInventory) this.inventory;
+            return !inventory.isLockedForMutation()
+                && (chestCavityType == null || !chestCavityType.isSlotForbidden(this.getSlotIndex()));
+        }
+
+        @Override
+        public boolean canTakeStack(EntityPlayer playerIn) {
+            return !((ChestCavityInventory) this.inventory).isLockedForMutation() && super.canTakeStack(playerIn);
         }
     }
 }

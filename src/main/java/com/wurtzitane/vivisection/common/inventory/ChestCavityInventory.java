@@ -18,8 +18,13 @@ import net.minecraft.world.IInteractionObject;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.annotation.Nullable;
+
 public final class ChestCavityInventory implements IInventory, IInteractionObject {
 
+    public static final int ROW_WIDTH = 9;
+    public static final int BASE_ACTIVE_ROWS = 3;
+    public static final int PHYSICAL_ROWS = 4;
     public static final int BASE_ACTIVE_SIZE = 27;
     public static final int PHYSICAL_SIZE = 36;
 
@@ -28,7 +33,10 @@ public final class ChestCavityInventory implements IInventory, IInteractionObjec
     private ChestCavityInstance instance;
     private int visibleSlotCount = BASE_ACTIVE_SIZE;
     private int suppressedChangeDepth;
+    private int internalMutationDepth;
     private String customName;
+    @Nullable
+    private Boolean clientLockedOverride;
 
     public ChestCavityInstance getInstance() {
         return instance;
@@ -39,7 +47,11 @@ public final class ChestCavityInventory implements IInventory, IInteractionObjec
     }
 
     public void setDisplayName(String displayName) {
-        this.customName = displayName;
+        this.customName = displayName == null || displayName.isEmpty() ? null : displayName;
+    }
+
+    public void setClientLockedOverride(@Nullable Boolean clientLockedOverride) {
+        this.clientLockedOverride = clientLockedOverride;
     }
 
     public int size() {
@@ -55,7 +67,7 @@ public final class ChestCavityInventory implements IInventory, IInteractionObjec
     }
 
     public void setVisibleSlotCount(int visibleSlotCount) {
-        this.visibleSlotCount = Math.max(BASE_ACTIVE_SIZE, Math.min(PHYSICAL_SIZE, visibleSlotCount));
+        this.visibleSlotCount = normalizeVisibleSlotCount(visibleSlotCount);
     }
 
     public int getDormantSlotCount() {
@@ -84,6 +96,9 @@ public final class ChestCavityInventory implements IInventory, IInteractionObjec
         if (index < 0 || index >= PHYSICAL_SIZE) {
             return;
         }
+        if (isMutationLocked()) {
+            return;
+        }
         stacks.set(index, stack.isEmpty() ? ItemStack.EMPTY : stack);
         if (suppressedChangeDepth == 0) {
             markDirty();
@@ -96,6 +111,9 @@ public final class ChestCavityInventory implements IInventory, IInteractionObjec
 
     public ItemStack removePhysicalStack(int index) {
         if (index < 0 || index >= PHYSICAL_SIZE) {
+            return ItemStack.EMPTY;
+        }
+        if (isMutationLocked()) {
             return ItemStack.EMPTY;
         }
         ItemStack removed = stacks.get(index);
@@ -129,6 +147,9 @@ public final class ChestCavityInventory implements IInventory, IInteractionObjec
     @Override
     public ItemStack decrStackSize(int index, int count) {
         if (index < 0 || index >= PHYSICAL_SIZE) {
+            return ItemStack.EMPTY;
+        }
+        if (isMutationLocked()) {
             return ItemStack.EMPTY;
         }
         ItemStack stack = stacks.get(index);
@@ -185,7 +206,7 @@ public final class ChestCavityInventory implements IInventory, IInteractionObjec
 
     @Override
     public boolean isItemValidForSlot(int index, ItemStack stack) {
-        return instance == null || !instance.getChestCavityType().isSlotForbidden(index);
+        return !isLockedForMutation() && (instance == null || !instance.getChestCavityType().isSlotForbidden(index));
     }
 
     @Override
@@ -204,6 +225,9 @@ public final class ChestCavityInventory implements IInventory, IInteractionObjec
 
     @Override
     public void clear() {
+        if (isMutationLocked()) {
+            return;
+        }
         boolean shouldNotify = suppressedChangeDepth == 0;
         runWithoutCallbacks(() -> {
             for (int i = 0; i < PHYSICAL_SIZE; i++) {
@@ -257,7 +281,8 @@ public final class ChestCavityInventory implements IInventory, IInteractionObjec
     public void copyFrom(ChestCavityInventory other) {
         boolean shouldNotify = suppressedChangeDepth == 0;
         runWithoutCallbacks(() -> {
-            this.visibleSlotCount = other.visibleSlotCount;
+            this.visibleSlotCount = normalizeVisibleSlotCount(other.visibleSlotCount);
+            this.customName = other.customName;
             for (int i = 0; i < PHYSICAL_SIZE; i++) {
                 ItemStack stack = other.getPhysicalStack(i);
                 stacks.set(i, stack.isEmpty() ? ItemStack.EMPTY : stack.copy());
@@ -308,12 +333,47 @@ public final class ChestCavityInventory implements IInventory, IInteractionObjec
         return inventory;
     }
 
+    public static int normalizeVisibleSlotCount(int requestedSlotCount) {
+        int clampedSlots = Math.max(BASE_ACTIVE_SIZE, Math.min(PHYSICAL_SIZE, requestedSlotCount));
+        int normalizedRows = Math.max(
+            BASE_ACTIVE_ROWS,
+            Math.min(PHYSICAL_ROWS, (int) Math.ceil(clampedSlots / (double) ROW_WIDTH))
+        );
+        return normalizedRows * ROW_WIDTH;
+    }
+
+    public static int normalizeExtraActiveSlots(int requestedExtraSlots) {
+        int clampedExtraSlots = Math.max(0, Math.min(PHYSICAL_SIZE - BASE_ACTIVE_SIZE, requestedExtraSlots));
+        if (clampedExtraSlots <= 0) {
+            return 0;
+        }
+        int normalizedRows = (int) Math.ceil(clampedExtraSlots / (double) ROW_WIDTH);
+        int maxExtraRows = PHYSICAL_ROWS - BASE_ACTIVE_ROWS;
+        return Math.min(maxExtraRows, normalizedRows) * ROW_WIDTH;
+    }
+
+    public static int rowCountForVisibleSlots(int visibleSlotCount) {
+        return normalizeVisibleSlotCount(visibleSlotCount) / ROW_WIDTH;
+    }
+
     public void runWithoutCallbacks(Runnable runnable) {
         suppressedChangeDepth++;
+        internalMutationDepth++;
         try {
             runnable.run();
         } finally {
+            internalMutationDepth--;
             suppressedChangeDepth--;
         }
+    }
+
+    public boolean isLockedForMutation() {
+        return clientLockedOverride != null
+            ? clientLockedOverride.booleanValue()
+            : instance != null && instance.isChestLocked();
+    }
+
+    private boolean isMutationLocked() {
+        return isLockedForMutation() && internalMutationDepth <= 0;
     }
 }

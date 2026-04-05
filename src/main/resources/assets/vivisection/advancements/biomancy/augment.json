@@ -1,0 +1,28 @@
+{
+  "parent": "vivisection:root",
+  "display": {
+    "icon": {
+      "item": "vivisection:organ_satchel"
+    },
+    "title": {
+      "translate": "advancements.vivisection.biomancy.augment.title"
+    },
+    "description": {
+      "translate": "advancements.vivisection.biomancy.augment.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false,
+    "x": -3.0,
+    "y": 6.0
+  },
+  "criteria": {
+    "equipped": {
+      "trigger": "vivisection:action",
+      "conditions": {
+        "action": "vivisection:augment_equipped"
+      }
+    }
+  }
+}

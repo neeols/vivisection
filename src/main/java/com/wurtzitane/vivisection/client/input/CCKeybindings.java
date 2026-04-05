@@ -14,7 +14,9 @@ import java.util.Map;
 
 public final class CCKeybindings {
 
-    private static final String CATEGORY = "category.vivisection.organ_abilities";
+    private static final String ABILITY_CATEGORY = "category.vivisection.organ_abilities";
+    private static final String TOOL_CATEGORY = "category.vivisection.tools";
+    private static final int MIDDLE_MOUSE_KEY_CODE = -98;
 
     public static final List<ResourceLocation> UTILITY_ABILITY_LIST = new ArrayList<ResourceLocation>();
     public static final List<ResourceLocation> ATTACK_ABILITY_LIST = new ArrayList<ResourceLocation>();
@@ -23,6 +25,7 @@ public final class CCKeybindings {
 
     public static KeyBinding UTILITY_ABILITIES;
     public static KeyBinding ATTACK_ABILITIES;
+    public static KeyBinding CHEST_KEY_STATUS;
 
     private static boolean registered;
 
@@ -35,8 +38,9 @@ public final class CCKeybindings {
         }
         registered = true;
 
-        UTILITY_ABILITIES = registerKey("utility_abilities", Keyboard.KEY_V);
-        ATTACK_ABILITIES = registerKey("attack_abilities", Keyboard.KEY_R);
+        UTILITY_ABILITIES = registerAbilityKey("utility_abilities", Keyboard.KEY_V);
+        ATTACK_ABILITIES = registerAbilityKey("attack_abilities", Keyboard.KEY_R);
+        CHEST_KEY_STATUS = registerToolKey("chest_key_status", MIDDLE_MOUSE_KEY_CODE);
 
         registerAbility(CCOrganScores.CREEPY, true);
         registerAbility(CCOrganScores.DRAGON_BREATH, true);
@@ -65,12 +69,18 @@ public final class CCKeybindings {
         } else {
             UTILITY_ABILITY_LIST.add(abilityId);
         }
-        KeyBinding keyBinding = registerKey(abilityId.getPath(), Keyboard.KEY_DECIMAL);
+        KeyBinding keyBinding = registerAbilityKey(abilityId.getPath(), Keyboard.KEY_DECIMAL);
         INDIVIDUAL_BINDINGS.put(keyBinding, abilityId);
     }
 
-    private static KeyBinding registerKey(String path, int defaultKey) {
-        KeyBinding keyBinding = new KeyBinding("key.vivisection." + path, defaultKey, CATEGORY);
+    private static KeyBinding registerAbilityKey(String path, int defaultKey) {
+        KeyBinding keyBinding = new KeyBinding("key.vivisection." + path, defaultKey, ABILITY_CATEGORY);
+        ClientRegistry.registerKeyBinding(keyBinding);
+        return keyBinding;
+    }
+
+    private static KeyBinding registerToolKey(String path, int defaultKey) {
+        KeyBinding keyBinding = new KeyBinding("key.vivisection." + path, defaultKey, TOOL_CATEGORY);
         ClientRegistry.registerKeyBinding(keyBinding);
         return keyBinding;
     }

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " I ",
+    "FHF",
+    " I "
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:dye",
+      "data": 0
+    },
+    "F": {
+      "item": "minecraft:fish",
+      "data": 0
+    },
+    "H": {
+      "item": "vivisection:animal_heart"
+    }
+  },
+  "result": {
+    "item": "vivisection:squid_heart",
+    "count": 1
+  }
+}

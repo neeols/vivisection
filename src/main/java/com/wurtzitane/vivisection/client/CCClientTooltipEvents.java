@@ -52,6 +52,7 @@ public final class CCClientTooltipEvents {
         appendParasites(event, stack);
         appendPreservation(event, stack);
         appendCompatibility(event, stack);
+        appendEnchantDescriptions(event, stack);
     }
 
     private static void appendOrganScores(ItemTooltipEvent event, ItemStack stack) {
@@ -123,13 +124,22 @@ public final class CCClientTooltipEvents {
     }
 
     private static void appendParasites(ItemTooltipEvent event, ItemStack stack) {
-        java.util.List<ResourceLocation> parasites = ParasiteUtil.getParasites(stack);
+        java.util.List<ParasiteUtil.ParasiteEntry> parasites = ParasiteUtil.getParasiteEntries(stack);
         if (parasites.isEmpty()) {
             return;
         }
         event.getToolTip().add(TextFormatting.DARK_GREEN + I18n.format("tooltip.vivisection.parasites.title"));
-        for (ResourceLocation parasiteId : parasites) {
-            event.getToolTip().add(TextFormatting.GREEN + prettify(parasiteId));
+        for (ParasiteUtil.ParasiteEntry parasite : parasites) {
+            StringBuilder line = new StringBuilder();
+            line.append(TextFormatting.GREEN).append(prettify(parasite.getId()));
+            line.append(TextFormatting.DARK_GREEN).append(" [").append(parasite.getStage()).append("]");
+            if (parasite.getSuppressedTicks() > 0) {
+                line.append(TextFormatting.GRAY).append(" ").append(I18n.format("tooltip.vivisection.parasites.suppressed"));
+            }
+            if (parasite.isSuspended()) {
+                line.append(TextFormatting.AQUA).append(" ").append(I18n.format("tooltip.vivisection.parasites.suspended"));
+            }
+            event.getToolTip().add(line.toString());
         }
     }
 
@@ -146,7 +156,8 @@ public final class CCClientTooltipEvents {
             return;
         }
 
-        if (EnchantmentHelper.getEnchantmentLevel(CCEnchantments.MALPRACTICE, stack) > 0) {
+        if (CCConfig.INSTANCE.ENABLE_MALPRACTICE_DEGRADATION_EFFECTS
+            && EnchantmentHelper.getEnchantmentLevel(CCEnchantments.MALPRACTICE, stack) > 0) {
             event.getToolTip().add(TextFormatting.RED + I18n.format("tooltip.vivisection.compat.unsafe"));
             return;
         }
@@ -186,11 +197,65 @@ public final class CCClientTooltipEvents {
                 TextFormatting.BLUE + I18n.format("tooltip.vivisection.freshness", freshnessName(state.getFreshnessBand()))
             );
         }
+        if (state.isContaminated() && CCConfig.INSTANCE.SHOW_CONTAMINATION_TOOLTIPS) {
+            event.getToolTip().add(TextFormatting.DARK_GREEN + I18n.format("tooltip.vivisection.freshness.contaminated"));
+        }
+        if (state.isBiologySuspended()) {
+            event.getToolTip().add(TextFormatting.AQUA + I18n.format("tooltip.vivisection.freshness.suspended"));
+        }
         if (state.getProfileId() != null) {
             event.getToolTip().add(
                 TextFormatting.DARK_BLUE + I18n.format("tooltip.vivisection.preservation_profile", prettify(state.getProfileId()))
             );
         }
+    }
+
+    private static void appendEnchantDescriptions(ItemTooltipEvent event, ItemStack stack) {
+        appendEnchantDescription(
+            event,
+            stack,
+            CCEnchantments.SURGICAL,
+            CCConfig.INSTANCE.ENABLE_SURGICAL_RECOVERY_EFFECTS,
+            "enchantment.vivisection.surgical.desc"
+        );
+        appendEnchantDescription(
+            event,
+            stack,
+            CCEnchantments.TOMOPHOBIA,
+            CCConfig.INSTANCE.ENABLE_TOMOPHOBIA_DISRUPTION_EFFECTS,
+            "enchantment.vivisection.tomophobia.desc"
+        );
+        appendEnchantDescription(
+            event,
+            stack,
+            CCEnchantments.MALPRACTICE,
+            CCConfig.INSTANCE.ENABLE_MALPRACTICE_DEGRADATION_EFFECTS,
+            "enchantment.vivisection.malpractice.desc"
+        );
+
+        int oNegative = EnchantmentHelper.getEnchantmentLevel(CCEnchantments.O_NEGATIVE, stack);
+        if (oNegative <= 0) {
+            return;
+        }
+        if (CCConfig.INSTANCE.ENABLE_O_NEGATIVE_COMPATIBILITY_EFFECTS) {
+            event.getToolTip().add(TextFormatting.DARK_AQUA + I18n.format("enchantment.vivisection.o_negative.desc"));
+        }
+        if (CCConfig.INSTANCE.ENABLE_O_NEGATIVE_STORAGE_EFFECTS && stack.getItem() instanceof com.wurtzitane.vivisection.common.item.OrganBoxItem) {
+            event.getToolTip().add(TextFormatting.DARK_AQUA + I18n.format("enchantment.vivisection.o_negative.storage"));
+        }
+    }
+
+    private static void appendEnchantDescription(
+        ItemTooltipEvent event,
+        ItemStack stack,
+        net.minecraft.enchantment.Enchantment enchantment,
+        boolean enabled,
+        String translationKey
+    ) {
+        if (!enabled || EnchantmentHelper.getEnchantmentLevel(enchantment, stack) <= 0 || !I18n.hasKey(translationKey)) {
+            return;
+        }
+        event.getToolTip().add(TextFormatting.DARK_AQUA + I18n.format(translationKey));
     }
 
     private static boolean hasCompatibilityTag(ItemStack stack) {
@@ -233,12 +298,14 @@ public final class CCClientTooltipEvents {
         switch (band) {
             case FRESH:
                 return I18n.format("tooltip.vivisection.freshness.fresh");
-            case AGEING:
-                return I18n.format("tooltip.vivisection.freshness.ageing");
+            case AGING:
+                return I18n.format("tooltip.vivisection.freshness.aging");
             case SPOILING:
                 return I18n.format("tooltip.vivisection.freshness.spoiling");
-            case DECAYED:
-                return I18n.format("tooltip.vivisection.freshness.decayed");
+            case NECROTIC:
+                return I18n.format("tooltip.vivisection.freshness.necrotic");
+            case RUINED:
+                return I18n.format("tooltip.vivisection.freshness.ruined");
             case STABLE:
             default:
                 return I18n.format("tooltip.vivisection.freshness.stable");

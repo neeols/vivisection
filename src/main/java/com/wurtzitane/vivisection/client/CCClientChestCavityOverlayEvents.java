@@ -80,7 +80,12 @@ public final class CCClientChestCavityOverlayEvents {
                 context.getCompatibilityId(),
                 stacks,
                 context.getSlotCount(),
-                context.getEquipmentAugmentId()
+                context.getEquipmentAugmentId(),
+                context.getEffectiveDisplayName(),
+                context.hasCustomLabel(),
+                context.isChestLocked(),
+                context.getLabelAuthorState(),
+                context.getLabelAuthorName()
             );
         renderPanel((GuiContainer) event.getGui(), context, snapshot);
     }
@@ -101,6 +106,13 @@ public final class CCClientChestCavityOverlayEvents {
 
         List<String> lines = new ArrayList<String>();
         lines.add(context.isExtractionMode() ? I18n.format("tooltip.vivisection.live_stats.extraction") : I18n.format("tooltip.vivisection.live_stats.title"));
+        lines.add(I18n.format("tooltip.vivisection.live_stats.cavity", snapshot.getEffectiveDisplayName()));
+        if (snapshot.isChestLocked()) {
+            lines.add(I18n.format("tooltip.vivisection.live_stats.access", I18n.format("tooltip.vivisection.live_stats.access.locked")));
+        }
+        if (snapshot.getLabelAuthorState() == ChestCavityDisplaySnapshot.LabelAuthorState.REVEALED) {
+            lines.add(I18n.format("tooltip.vivisection.live_stats.marked_by", snapshot.getLabelAuthorName()));
+        }
         lines.add(I18n.format("tooltip.vivisection.live_stats.capacity", Integer.valueOf(context.getSlotCount()), Integer.valueOf(context.getDormantOverflowCount())));
         if (context.getEquipmentAugmentId() != null) {
             lines.add(I18n.format("tooltip.vivisection.live_stats.augment", prettify(context.getEquipmentAugmentId().getPath())));

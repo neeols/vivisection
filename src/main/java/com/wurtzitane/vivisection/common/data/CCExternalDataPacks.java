@@ -29,6 +29,7 @@ public final class CCExternalDataPacks {
     private final List<ResourceFile> equipmentAugments;
     private final List<ResourceFile> preservationProfiles;
     private final List<ResourceFile> doctorTrades;
+    private final List<ResourceFile> corpses;
 
     private CCExternalDataPacks(
         List<ResourceFile> organs,
@@ -41,7 +42,8 @@ public final class CCExternalDataPacks {
         List<ResourceFile> organSynergies,
         List<ResourceFile> equipmentAugments,
         List<ResourceFile> preservationProfiles,
-        List<ResourceFile> doctorTrades
+        List<ResourceFile> doctorTrades,
+        List<ResourceFile> corpses
     ) {
         this.organs = organs;
         this.types = types;
@@ -54,6 +56,7 @@ public final class CCExternalDataPacks {
         this.equipmentAugments = equipmentAugments;
         this.preservationProfiles = preservationProfiles;
         this.doctorTrades = doctorTrades;
+        this.corpses = corpses;
     }
 
     public static CCExternalDataPacks discover(File rootDirectory) {
@@ -82,6 +85,7 @@ public final class CCExternalDataPacks {
         Map<String, ResourceFile> equipmentAugments = new LinkedHashMap<String, ResourceFile>();
         Map<String, ResourceFile> preservationProfiles = new LinkedHashMap<String, ResourceFile>();
         Map<String, ResourceFile> doctorTrades = new LinkedHashMap<String, ResourceFile>();
+        Map<String, ResourceFile> corpses = new LinkedHashMap<String, ResourceFile>();
 
         for (Path packDirectory : packDirectories) {
             Path dataRoot = packDirectory.resolve("data").resolve(CCDataIds.RETAINED_NAMESPACE);
@@ -99,6 +103,7 @@ public final class CCExternalDataPacks {
             scanCategory(dataRoot, "equipment_augments", equipmentAugments);
             scanCategory(dataRoot, "preservation_profiles", preservationProfiles);
             scanCategory(dataRoot, "doctor_trades", doctorTrades);
+            scanCategory(dataRoot, "corpses", corpses);
         }
 
         CCExternalDataPacks discovered = new CCExternalDataPacks(
@@ -112,7 +117,8 @@ public final class CCExternalDataPacks {
             new ArrayList<ResourceFile>(organSynergies.values()),
             new ArrayList<ResourceFile>(equipmentAugments.values()),
             new ArrayList<ResourceFile>(preservationProfiles.values()),
-            new ArrayList<ResourceFile>(doctorTrades.values())
+            new ArrayList<ResourceFile>(doctorTrades.values()),
+            new ArrayList<ResourceFile>(corpses.values())
         );
         Vivisection.LOGGER.info(
             "Discovered {} external Vivisection data packs with {} overlaid resources.",
@@ -124,7 +130,7 @@ public final class CCExternalDataPacks {
 
     public static CCExternalDataPacks empty() {
         List<ResourceFile> empty = Collections.emptyList();
-        return new CCExternalDataPacks(empty, empty, empty, empty, empty, empty, empty, empty, empty, empty, empty);
+        return new CCExternalDataPacks(empty, empty, empty, empty, empty, empty, empty, empty, empty, empty, empty, empty);
     }
 
     public List<ResourceFile> getOrgans() {
@@ -171,6 +177,10 @@ public final class CCExternalDataPacks {
         return doctorTrades;
     }
 
+    public List<ResourceFile> getCorpses() {
+        return corpses;
+    }
+
     public int totalResources() {
         return organs.size()
             + types.size()
@@ -182,7 +192,8 @@ public final class CCExternalDataPacks {
             + organSynergies.size()
             + equipmentAugments.size()
             + preservationProfiles.size()
-            + doctorTrades.size();
+            + doctorTrades.size()
+            + corpses.size();
     }
 
     private static void scanCategory(Path dataRoot, String category, Map<String, ResourceFile> resources) {

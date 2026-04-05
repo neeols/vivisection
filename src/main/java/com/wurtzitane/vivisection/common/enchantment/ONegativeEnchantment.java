@@ -28,7 +28,7 @@ public class ONegativeEnchantment extends Enchantment {
 
     @Override
     public boolean canApply(ItemStack stack) {
-        return true;
+        return CCEnchantmentUtil.isONegativeApplicable(stack);
     }
 
     @Override
@@ -38,6 +38,6 @@ public class ONegativeEnchantment extends Enchantment {
 
     @Override
     public boolean isAllowedOnBooks() {
-        return false;
+        return true;
     }
 }

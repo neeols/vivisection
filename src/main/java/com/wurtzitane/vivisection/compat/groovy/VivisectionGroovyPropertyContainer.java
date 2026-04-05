@@ -9,6 +9,8 @@ public final class VivisectionGroovyPropertyContainer extends GroovyPropertyCont
     public final VivisectionGroovyApis.StorageApi storage = new VivisectionGroovyApis.StorageApi();
     public final VivisectionGroovyApis.DoctorApi doctor = new VivisectionGroovyApis.DoctorApi();
     public final VivisectionGroovyApis.CallbacksApi callbacks = new VivisectionGroovyApis.CallbacksApi();
+    public final VivisectionGroovyApis.AdvancementsApi advancements = new VivisectionGroovyApis.AdvancementsApi();
+    public final VivisectionGroovyApis.CorpsesApi corpses = new VivisectionGroovyApis.CorpsesApi();
 
     public VivisectionGroovyPropertyContainer() {
         addPropertyFieldsOf(this, true);

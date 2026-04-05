@@ -1,0 +1,28 @@
+{
+  "parent": "vivisection:marking/label_cavity",
+  "display": {
+    "icon": {
+      "item": "vivisection:luminous_chest_cavity_identifier"
+    },
+    "title": {
+      "translate": "advancements.vivisection.marking.reveal_author.title"
+    },
+    "description": {
+      "translate": "advancements.vivisection.marking.reveal_author.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false,
+    "x": 0.0,
+    "y": 2.0
+  },
+  "criteria": {
+    "revealed": {
+      "trigger": "vivisection:action",
+      "conditions": {
+        "action": "vivisection:label_revealed"
+      }
+    }
+  }
+}

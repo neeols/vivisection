@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "vivisection:organ_box"
+    "vivisection:organ_box",
+    "vivisection:corpse"
   ]
 }

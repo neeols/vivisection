@@ -1,6 +1,12 @@
 {
-  "parent": "block/cube_all",
+  "parent": "block/cube",
   "textures": {
-    "all": "minecraft:blocks/packed_ice"
+    "down": "vivisection:block/organ_freezer_bottom",
+    "up": "vivisection:block/organ_freezer_top",
+    "north": "vivisection:block/organ_freezer_front",
+    "south": "vivisection:block/organ_freezer_front",
+    "west": "vivisection:block/organ_freezer_side",
+    "east": "vivisection:block/organ_freezer_side",
+    "particle": "vivisection:block/organ_freezer_top"
   }
 }

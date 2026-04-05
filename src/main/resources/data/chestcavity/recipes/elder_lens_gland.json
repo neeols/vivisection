@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " G ",
+    "SES",
+    " P "
+  ],
+  "key": {
+    "G": {
+      "item": "vivisection:guardian_pressure_core"
+    },
+    "S": {
+      "item": "minecraft:prismarine_shard"
+    },
+    "E": {
+      "item": "minecraft:ender_eye"
+    },
+    "P": {
+      "item": "minecraft:glowstone_dust"
+    }
+  },
+  "result": {
+    "item": "vivisection:elder_lens_gland",
+    "count": 1
+  }
+}

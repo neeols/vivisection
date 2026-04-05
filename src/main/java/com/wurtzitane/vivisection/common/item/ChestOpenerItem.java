@@ -1,11 +1,13 @@
 package com.wurtzitane.vivisection.common.item;
 
 import com.wurtzitane.vivisection.Vivisection;
+import com.wurtzitane.vivisection.common.advancement.CCAdvancements;
 import com.wurtzitane.vivisection.common.chestcavity.ChestCavityEntityAccess;
 import com.wurtzitane.vivisection.common.chestcavity.ChestCavityInstance;
 import com.wurtzitane.vivisection.common.chestcavity.ChestCavityResolution;
 import com.wurtzitane.vivisection.common.chestcavity.ChestCavityUtil;
 import com.wurtzitane.vivisection.common.config.CCConfig;
+import com.wurtzitane.vivisection.common.enchantment.BiologicalOutcomeContext;
 import com.wurtzitane.vivisection.common.init.CCEnchantments;
 import com.wurtzitane.vivisection.common.init.CCOrganScores;
 import com.wurtzitane.vivisection.common.init.CCStatusEffects;
@@ -149,7 +151,11 @@ public class ChestOpenerItem extends CCBaseItem {
         ChestCavityUtil.openChestCavity(chestCavity);
         if (extractionMode) {
             ChestCavityExtractionInventory extractionInventory =
-                new ChestCavityExtractionInventory(chestCavity, buildExtractionTitle(target));
+                new ChestCavityExtractionInventory(
+                    chestCavity,
+                    chestCavity.getExtractionDisplayName(),
+                    BiologicalOutcomeContext.fromStack(openerStack)
+                );
             if (!extractionInventory.hasExtractableOrgans()) {
                 opener.sendStatusMessage(new TextComponentTranslation("message.vivisection.chest_opener.no_extractable_organs"), true);
                 return false;
@@ -166,10 +172,11 @@ public class ChestOpenerItem extends CCBaseItem {
                 ),
                 (EntityPlayerMP) opener
             );
+            CCAdvancements.triggerAction((EntityPlayerMP) opener, CCAdvancements.ACTION_CAVITY_OPENED);
             return true;
         }
 
-        chestCavity.getInventory().setDisplayName(buildTitle(target));
+        chestCavity.getInventory().setDisplayName(chestCavity.getDisplayName());
         ((EntityPlayerMP) opener).displayGUIChest(chestCavity.getInventory());
         CCNetwork.CHANNEL.sendTo(
             new ChestCavityScreenContextMessage(
@@ -182,6 +189,7 @@ public class ChestOpenerItem extends CCBaseItem {
             ),
             (EntityPlayerMP) opener
         );
+        CCAdvancements.triggerAction((EntityPlayerMP) opener, CCAdvancements.ACTION_CAVITY_OPENED);
         return true;
     }
 
@@ -191,14 +199,6 @@ public class ChestOpenerItem extends CCBaseItem {
         } else {
             opener.sendStatusMessage(new TextComponentTranslation("message.vivisection.chest_opener.too_healthy"), true);
         }
-    }
-
-    private static String buildTitle(EntityLivingBase target) {
-        return target.getDisplayName().getUnformattedText() + "'s Chest Cavity";
-    }
-
-    private static String buildExtractionTitle(EntityLivingBase target) {
-        return target.getDisplayName().getUnformattedText() + "'s Extractable Organs";
     }
 
     private boolean canAttemptOpen(EntityPlayer opener, EntityLivingBase target) {
@@ -214,7 +214,7 @@ public class ChestOpenerItem extends CCBaseItem {
             damage *= CCConfig.INSTANCE.CHEST_OPENER_ANESTHESIA_FACTOR;
         }
         int surgicalLevel = EnchantmentHelper.getEnchantmentLevel(CCEnchantments.SURGICAL, openerStack);
-        if (surgicalLevel > 0) {
+        if (CCConfig.INSTANCE.ENABLE_SURGICAL_RECOVERY_EFFECTS && surgicalLevel > 0) {
             damage *= Math.max(0.1F, 1.0F - (CCConfig.INSTANCE.SURGICAL_DAMAGE_REDUCTION_PER_LEVEL * surgicalLevel));
         }
         return Math.max(0.0F, damage);

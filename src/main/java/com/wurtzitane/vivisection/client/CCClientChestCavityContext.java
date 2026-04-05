@@ -1,5 +1,6 @@
 package com.wurtzitane.vivisection.client;
 
+import com.wurtzitane.vivisection.common.chestcavity.ChestCavityDisplaySnapshot;
 import com.wurtzitane.vivisection.common.chestcavity.ChestCavityResolutionKind;
 import com.wurtzitane.vivisection.common.config.CCConfig;
 import net.minecraft.client.Minecraft;
@@ -59,6 +60,11 @@ public final class CCClientChestCavityContext {
         private final CCConfig.UnsupportedEntityMode unsupportedMode;
         private final UUID compatibilityId;
         private final int dormantOverflowCount;
+        private final String effectiveDisplayName;
+        private final boolean customLabel;
+        private final boolean chestLocked;
+        private final ChestCavityDisplaySnapshot.LabelAuthorState labelAuthorState;
+        private final String labelAuthorName;
 
         public Context(
             int windowId,
@@ -73,7 +79,12 @@ public final class CCClientChestCavityContext {
             ChestCavityResolutionKind resolutionKind,
             CCConfig.UnsupportedEntityMode unsupportedMode,
             UUID compatibilityId,
-            int dormantOverflowCount
+            int dormantOverflowCount,
+            String effectiveDisplayName,
+            boolean customLabel,
+            boolean chestLocked,
+            ChestCavityDisplaySnapshot.LabelAuthorState labelAuthorState,
+            String labelAuthorName
         ) {
             this.windowId = windowId;
             this.slotCount = slotCount;
@@ -88,6 +99,11 @@ public final class CCClientChestCavityContext {
             this.unsupportedMode = unsupportedMode;
             this.compatibilityId = compatibilityId;
             this.dormantOverflowCount = dormantOverflowCount;
+            this.effectiveDisplayName = effectiveDisplayName;
+            this.customLabel = customLabel;
+            this.chestLocked = chestLocked;
+            this.labelAuthorState = labelAuthorState;
+            this.labelAuthorName = labelAuthorName;
         }
 
         public int getWindowId() {
@@ -142,6 +158,26 @@ public final class CCClientChestCavityContext {
 
         public int getDormantOverflowCount() {
             return dormantOverflowCount;
+        }
+
+        public String getEffectiveDisplayName() {
+            return effectiveDisplayName;
+        }
+
+        public boolean hasCustomLabel() {
+            return customLabel;
+        }
+
+        public boolean isChestLocked() {
+            return chestLocked;
+        }
+
+        public ChestCavityDisplaySnapshot.LabelAuthorState getLabelAuthorState() {
+            return labelAuthorState;
+        }
+
+        public String getLabelAuthorName() {
+            return labelAuthorName;
         }
     }
 }

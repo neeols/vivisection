@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonSyntaxException;
 import com.google.gson.annotations.SerializedName;
 import com.wurtzitane.vivisection.Vivisection;
+import com.wurtzitane.vivisection.common.inventory.ChestCavityInventory;
 import com.wurtzitane.vivisection.common.data.CCExternalDataPacks.ResourceFile;
 import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.ItemStack;
@@ -81,12 +82,21 @@ public final class EquipmentAugmentManager {
         if (itemReference == null) {
             throw new JsonSyntaxException("Unsupported equipment augment item " + json.itemID + " in " + displayPath);
         }
+        int normalizedExtraActiveSlots = ChestCavityInventory.normalizeExtraActiveSlots(Math.max(0, json.extraActiveSlots));
+        if (normalizedExtraActiveSlots != Math.max(0, json.extraActiveSlots)) {
+            Vivisection.LOGGER.warn(
+                "Normalized equipment augment extra_active_slots from {} to {} for {}. Chest cavity UI only supports whole rows.",
+                Integer.valueOf(json.extraActiveSlots),
+                Integer.valueOf(normalizedExtraActiveSlots),
+                displayPath
+            );
+        }
         EquipmentAugmentDefinition definition = new EquipmentAugmentDefinition(
             id,
             itemReference.getRegistryName(),
             itemReference.getMeta(),
             EntityEquipmentSlot.valueOf(json.equipmentSlot.trim().toUpperCase(Locale.ROOT)),
-            Math.max(0, json.extraActiveSlots),
+            normalizedExtraActiveSlots,
             json.obstructsOpening,
             CCOrganScoreSerializer.readScores(id, json.supportFloors)
         );

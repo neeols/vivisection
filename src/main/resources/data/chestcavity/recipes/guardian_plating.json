@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PSP",
+    "SRS",
+    "PSP"
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:prismarine_shard"
+    },
+    "S": {
+      "item": "minecraft:prismarine_crystals"
+    },
+    "R": {
+      "item": "vivisection:animal_rib"
+    }
+  },
+  "result": {
+    "item": "vivisection:guardian_plating",
+    "count": 1
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "parent": "vivisection:storage/preservation",
+  "display": {
+    "icon": {
+      "item": "vivisection:organ_freezer"
+    },
+    "title": {
+      "translate": "advancements.vivisection.gregtech.super_freezer.title"
+    },
+    "description": {
+      "translate": "advancements.vivisection.gregtech.super_freezer.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true,
+    "x": 9.0,
+    "y": 2.0
+  },
+  "criteria": {
+    "used": {
+      "trigger": "vivisection:action",
+      "conditions": {
+        "action": "vivisection:storage_gt_super_freezer"
+      }
+    }
+  }
+}

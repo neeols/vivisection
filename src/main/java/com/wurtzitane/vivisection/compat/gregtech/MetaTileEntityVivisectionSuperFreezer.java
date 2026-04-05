@@ -1,5 +1,6 @@
 package com.wurtzitane.vivisection.compat.gregtech;
 
+import com.wurtzitane.vivisection.common.advancement.CCAdvancements;
 import com.wurtzitane.vivisection.common.preservation.MedicalStorageRules;
 import com.wurtzitane.vivisection.common.preservation.MedicalStorageTier;
 import com.wurtzitane.vivisection.common.preservation.PreservationReconciler;
@@ -14,6 +15,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public final class MetaTileEntityVivisectionSuperFreezer extends MetaTileEntityCrate {
@@ -120,4 +122,21 @@ public final class MetaTileEntityVivisectionSuperFreezer extends MetaTileEntityC
         }
         PreservationReconciler.reconcileHandler(this.inventory, getWorld(), MedicalStorageTier.GT_SUPER_FREEZER);
     }
+
+    @Override
+    protected gregtech.api.gui.ModularUI createUI(net.minecraft.entity.player.EntityPlayer entityPlayer) {
+        if (entityPlayer != null && !entityPlayer.world.isRemote) {
+            CCAdvancements.onStorageAccess(entityPlayer, MedicalStorageTier.GT_SUPER_FREEZER, inventoryContents());
+        }
+        return super.createUI(entityPlayer);
+    }
+
+    private List<ItemStack> inventoryContents() {
+        List<ItemStack> stacks = new ArrayList<ItemStack>(this.inventory.getSlots());
+        for (int i = 0; i < this.inventory.getSlots(); i++) {
+            stacks.add(this.inventory.getStackInSlot(i));
+        }
+        return stacks;
+    }
+
 }

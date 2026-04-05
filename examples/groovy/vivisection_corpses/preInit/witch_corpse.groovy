@@ -1,0 +1,13 @@
+mods.vivisection.config.set('corpses.enabled', true)
+mods.vivisection.config.set('corpses.enableDissectingTable', true)
+mods.vivisection.config.set('corpses.enableRecipeGeneration', true)
+
+def witch = mods.vivisection.corpses.generateForEntity('minecraft:witch')
+witch.renderMode('ENTITY')
+witch.clearByproducts()
+witch.addByproduct('minecraft:glass_bottle', 2)
+witch.addByproduct('minecraft:redstone', 1)
+witch.addRareOutput('minecraft:ghast_tear', 1, 1, 250)
+witch.tableProcessTicks(90)
+witch.gtFreezerProfile(260, 120)
+witch.gtDissectionProfile(140, 480)

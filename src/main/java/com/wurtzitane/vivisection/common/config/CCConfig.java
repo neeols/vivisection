@@ -9,7 +9,9 @@ import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.Locale;
+import java.util.Map;
 
 public final class CCConfig {
 
@@ -77,9 +79,56 @@ public final class CCConfig {
     public float BACKROOMS_CHEST_ORGAN_LOOT_CHANCE = 0.2F;
     public boolean REQUIEM_INTEGRATION = true;
 
+    public boolean ENABLE_SURGICAL_RECOVERY_EFFECTS = true;
+    public boolean ENABLE_TOMOPHOBIA_DISRUPTION_EFFECTS = true;
+    public boolean ENABLE_MALPRACTICE_DEGRADATION_EFFECTS = true;
+    public boolean ENABLE_O_NEGATIVE_COMPATIBILITY_EFFECTS = true;
+    public boolean ENABLE_O_NEGATIVE_STORAGE_EFFECTS = true;
+    public float SURGICAL_CONTAMINATION_REDUCTION_PER_LEVEL = 0.10F;
+    public float SURGICAL_DEGRADATION_REDUCTION_PER_LEVEL = 0.10F;
+    public float SURGICAL_FRESHNESS_REDUCTION_PER_LEVEL = 0.06F;
+    public int TOMOPHOBIA_DURATION_TICKS = 100;
+    public float TOMOPHOBIA_JAM_CHANCE = 0.25F;
+    public float TOMOPHOBIA_COOLDOWN_MULTIPLIER = 1.5F;
+    public float TOMOPHOBIA_HEALING_MULTIPLIER = 0.5F;
+    public float MALPRACTICE_CONTAMINATION_BONUS = 0.30F;
+    public float MALPRACTICE_DEGRADATION_FRACTION = 0.25F;
+    public float MALPRACTICE_PARASITE_TRANSFER_BONUS = 0.20F;
+    public float MALPRACTICE_GROSS_YIELD_CHANCE = 0.25F;
+    public float O_NEGATIVE_FRESHNESS_REDUCTION_PER_LEVEL = 0.08F;
+    public float O_NEGATIVE_CONTAMINATION_REDUCTION_PER_LEVEL = 0.10F;
+    public float O_NEGATIVE_ORGAN_BOX_DECAY_REDUCTION_PER_LEVEL = 0.20F;
+
     public boolean ENABLE_ORGAN_BOX = true;
     public boolean ENABLE_ORGAN_FRIDGE = true;
     public boolean ENABLE_ORGAN_FREEZER = true;
+    public boolean ENABLE_PARASITES = true;
+    public boolean ENABLE_BASE_PARASITE_PACK = true;
+    public boolean ENABLE_NATURAL_PARASITE_INFECTION = true;
+    public boolean ENABLE_SURGERY_TRANSFER_INFECTION = true;
+    public boolean ENABLE_PARASITE_MIGRATION = true;
+    public boolean ENABLE_HIDDEN_PARASITES = true;
+    public boolean ENABLE_STORAGE_BORNE_INFECTION = true;
+    public boolean ENABLE_CAPACITY_PRESSURE_PARASITES = true;
+    public java.util.List<String> PARASITE_ENTITY_ALLOWLIST = new ArrayList<String>();
+    public java.util.List<String> PARASITE_ENTITY_BLOCKLIST = new ArrayList<String>();
+    public Map<String, Boolean> PARASITE_TOGGLES = new LinkedHashMap<String, Boolean>();
+    public boolean ENABLE_CORPSE_EXPANSION = false;
+    public boolean ENABLE_CORPSE_RENDERING = true;
+    public boolean ENABLE_CORPSE_SPAWNING = true;
+    public boolean ENABLE_CORPSE_PROCESSING = true;
+    public boolean ENABLE_DISSECTING_TABLE = true;
+    public boolean ENABLE_GT_CORPSE_MACHINES = true;
+    public boolean ENABLE_CORPSE_RECIPE_GENERATION = true;
+    public boolean AUTO_GENERATE_CORPSES = true;
+    public int CORPSE_AUXILIARY_OUTPUT_SLOTS = 18;
+    public int DISSECTING_TABLE_PROCESS_TICKS = 40;
+    public int GT_CORPSE_FREEZER_PROCESS_TICKS = 200;
+    public int GT_CORPSE_DISSECTION_PROCESS_TICKS = 120;
+    public int GT_CORPSE_FREEZER_EUT = 120;
+    public int GT_CORPSE_DISSECTION_EUT = 480;
+    public int PLAYER_CLAVICLE_CHANCE_NUMERATOR = 1;
+    public int PLAYER_CLAVICLE_CHANCE_DENOMINATOR = 100;
     public boolean PRESERVE_STORAGE_CONTENTS_ON_BREAK = true;
     public int ORGAN_BOX_SLOTS = 9;
     public int ORGAN_FRIDGE_SLOTS = 18;
@@ -92,7 +141,11 @@ public final class CCConfig {
     public float ORGAN_FRIDGE_PRESERVATION_RATE = 0.25F;
     public float ORGAN_FREEZER_PRESERVATION_RATE = 0.0F;
     public float GT_FREEZER_PRESERVATION_RATE = 0.0F;
+    public boolean FREEZER_SUSPENDS_PARASITES = true;
+    public float THAW_INTEGRITY_LOSS = 0.03F;
+    public float STORAGE_CONTAMINATION_CHANCE = 0.08F;
     public boolean SHOW_FRESHNESS_TOOLTIPS = true;
+    public boolean SHOW_CONTAMINATION_TOOLTIPS = true;
     public boolean SHOW_OWNER_WARNINGS = true;
     public boolean RECONCILE_DROPPED_ITEMS = true;
     public boolean RECONCILE_PLAYER_INVENTORIES = true;
@@ -370,6 +423,9 @@ public final class CCConfig {
         if (this.data.statusEffects == null) this.data.statusEffects = defaults.statusEffects;
         if (this.data.loot == null) this.data.loot = defaults.loot;
         if (this.data.recipes == null) this.data.recipes = defaults.recipes;
+        if (this.data.enchantments == null) this.data.enchantments = defaults.enchantments;
+        if (this.data.parasites == null) this.data.parasites = defaults.parasites;
+        if (this.data.corpses == null) this.data.corpses = defaults.corpses;
         if (this.data.storage == null) this.data.storage = defaults.storage;
         if (this.data.preservation == null) this.data.preservation = defaults.preservation;
         if (this.data.doctor == null) this.data.doctor = defaults.doctor;
@@ -384,6 +440,15 @@ public final class CCConfig {
         if (this.data.storage.freezerAcceptedTags == null) {
             this.data.storage.freezerAcceptedTags = new ArrayList<String>(defaults.storage.freezerAcceptedTags);
         }
+        if (this.data.parasites.entityAllowlist == null) {
+            this.data.parasites.entityAllowlist = new ArrayList<String>(defaults.parasites.entityAllowlist);
+        }
+        if (this.data.parasites.entityBlocklist == null) {
+            this.data.parasites.entityBlocklist = new ArrayList<String>(defaults.parasites.entityBlocklist);
+        }
+        if (this.data.parasites.parasiteToggles == null) {
+            this.data.parasites.parasiteToggles = new LinkedHashMap<String, Boolean>(defaults.parasites.parasiteToggles);
+        }
         if (this.data.gregtech.superFreezerGridSizes == null || this.data.gregtech.superFreezerGridSizes.length != 5) {
             this.data.gregtech.superFreezerGridSizes =
                 Arrays.copyOf(defaults.gregtech.superFreezerGridSizes, defaults.gregtech.superFreezerGridSizes.length);
@@ -395,6 +460,15 @@ public final class CCConfig {
         if (this.data.gregtech.quantumFreezerCapacities == null || this.data.gregtech.quantumFreezerCapacities.length != 5) {
             this.data.gregtech.quantumFreezerCapacities =
                 Arrays.copyOf(defaults.gregtech.quantumFreezerCapacities, defaults.gregtech.quantumFreezerCapacities.length);
+        }
+        this.data.storage.organBoxSlots = sanitizeChestSlotCount(this.data.storage.organBoxSlots);
+        this.data.storage.organFridgeSlots = sanitizeChestSlotCount(this.data.storage.organFridgeSlots);
+        this.data.storage.organFreezerSlots = sanitizeChestSlotCount(this.data.storage.organFreezerSlots);
+        for (int i = 0; i < this.data.gregtech.superFreezerGridSizes.length; i++) {
+            this.data.gregtech.superFreezerGridSizes[i] = Math.max(1, this.data.gregtech.superFreezerGridSizes[i]);
+            this.data.gregtech.superFreezerSlotCaps[i] = Math.max(1, this.data.gregtech.superFreezerSlotCaps[i]);
+            this.data.gregtech.quantumFreezerCapacities[i] =
+                Math.max(1L, this.data.gregtech.quantumFreezerCapacities[i]);
         }
 
         this.ORGAN_BUNDLE_LOOTING_BOOST = this.data.loot.organBundleLootingBoost;
@@ -459,6 +533,53 @@ public final class CCConfig {
         this.BACKROOMS_CHEST_ORGAN_LOOT_CHANCE = this.data.compat.backroomsChestOrganLootChance;
         this.REQUIEM_INTEGRATION = this.data.compat.requiemIntegration;
 
+        this.ENABLE_SURGICAL_RECOVERY_EFFECTS = this.data.enchantments.enableSurgicalRecoveryEffects;
+        this.ENABLE_TOMOPHOBIA_DISRUPTION_EFFECTS = this.data.enchantments.enableTomophobiaDisruptionEffects;
+        this.ENABLE_MALPRACTICE_DEGRADATION_EFFECTS = this.data.enchantments.enableMalpracticeDegradationEffects;
+        this.ENABLE_O_NEGATIVE_COMPATIBILITY_EFFECTS = this.data.enchantments.enableONegativeCompatibilityEffects;
+        this.ENABLE_O_NEGATIVE_STORAGE_EFFECTS = this.data.enchantments.enableONegativeStorageEffects;
+        this.SURGICAL_CONTAMINATION_REDUCTION_PER_LEVEL = this.data.enchantments.surgicalContaminationReductionPerLevel;
+        this.SURGICAL_DEGRADATION_REDUCTION_PER_LEVEL = this.data.enchantments.surgicalDegradationReductionPerLevel;
+        this.SURGICAL_FRESHNESS_REDUCTION_PER_LEVEL = this.data.enchantments.surgicalFreshnessReductionPerLevel;
+        this.TOMOPHOBIA_DURATION_TICKS = Math.max(20, this.data.enchantments.tomophobiaDurationTicks);
+        this.TOMOPHOBIA_JAM_CHANCE = this.data.enchantments.tomophobiaJamChance;
+        this.TOMOPHOBIA_COOLDOWN_MULTIPLIER = Math.max(1.0F, this.data.enchantments.tomophobiaCooldownMultiplier);
+        this.TOMOPHOBIA_HEALING_MULTIPLIER = this.data.enchantments.tomophobiaHealingMultiplier;
+        this.MALPRACTICE_CONTAMINATION_BONUS = this.data.enchantments.malpracticeContaminationBonus;
+        this.MALPRACTICE_DEGRADATION_FRACTION = this.data.enchantments.malpracticeDegradationFraction;
+        this.MALPRACTICE_PARASITE_TRANSFER_BONUS = this.data.enchantments.malpracticeParasiteTransferBonus;
+        this.MALPRACTICE_GROSS_YIELD_CHANCE = this.data.enchantments.malpracticeGrossYieldChance;
+        this.O_NEGATIVE_FRESHNESS_REDUCTION_PER_LEVEL = this.data.enchantments.oNegativeFreshnessReductionPerLevel;
+        this.O_NEGATIVE_CONTAMINATION_REDUCTION_PER_LEVEL = this.data.enchantments.oNegativeContaminationReductionPerLevel;
+        this.O_NEGATIVE_ORGAN_BOX_DECAY_REDUCTION_PER_LEVEL = this.data.enchantments.oNegativeOrganBoxDecayReductionPerLevel;
+
+        this.ENABLE_PARASITES = this.data.parasites.enabled;
+        this.ENABLE_BASE_PARASITE_PACK = this.data.parasites.enableBasePack;
+        this.ENABLE_NATURAL_PARASITE_INFECTION = this.data.parasites.enableNaturalInfection;
+        this.ENABLE_SURGERY_TRANSFER_INFECTION = this.data.parasites.enableSurgeryTransferInfection;
+        this.ENABLE_PARASITE_MIGRATION = this.data.parasites.enableMigration;
+        this.ENABLE_HIDDEN_PARASITES = this.data.parasites.enableHiddenParasites;
+        this.ENABLE_STORAGE_BORNE_INFECTION = this.data.parasites.enableStorageBorneInfection;
+        this.ENABLE_CAPACITY_PRESSURE_PARASITES = this.data.parasites.enableCapacityPressure;
+        this.PARASITE_ENTITY_ALLOWLIST = new ArrayList<String>(this.data.parasites.entityAllowlist);
+        this.PARASITE_ENTITY_BLOCKLIST = new ArrayList<String>(this.data.parasites.entityBlocklist);
+        this.PARASITE_TOGGLES = new LinkedHashMap<String, Boolean>(this.data.parasites.parasiteToggles);
+        this.ENABLE_CORPSE_EXPANSION = this.data.corpses.enabled;
+        this.ENABLE_CORPSE_RENDERING = this.data.corpses.enableRendering;
+        this.ENABLE_CORPSE_SPAWNING = this.data.corpses.enableSpawning;
+        this.ENABLE_CORPSE_PROCESSING = this.data.corpses.enableProcessing;
+        this.ENABLE_DISSECTING_TABLE = this.data.corpses.enableDissectingTable;
+        this.ENABLE_GT_CORPSE_MACHINES = this.data.corpses.enableGregTechMachines;
+        this.ENABLE_CORPSE_RECIPE_GENERATION = this.data.corpses.enableRecipeGeneration;
+        this.AUTO_GENERATE_CORPSES = this.data.corpses.autoGenerateEligibleEntities;
+        this.CORPSE_AUXILIARY_OUTPUT_SLOTS = Math.max(9, this.data.corpses.auxiliaryOutputSlots);
+        this.DISSECTING_TABLE_PROCESS_TICKS = Math.max(1, this.data.corpses.tableProcessTicks);
+        this.GT_CORPSE_FREEZER_PROCESS_TICKS = Math.max(1, this.data.corpses.gtFreezerProcessTicks);
+        this.GT_CORPSE_DISSECTION_PROCESS_TICKS = Math.max(1, this.data.corpses.gtDissectionProcessTicks);
+        this.GT_CORPSE_FREEZER_EUT = Math.max(1, this.data.corpses.gtFreezerEuT);
+        this.GT_CORPSE_DISSECTION_EUT = Math.max(1, this.data.corpses.gtDissectionEuT);
+        this.PLAYER_CLAVICLE_CHANCE_NUMERATOR = Math.max(0, this.data.corpses.playerClavicleChanceNumerator);
+        this.PLAYER_CLAVICLE_CHANCE_DENOMINATOR = Math.max(1, this.data.corpses.playerClavicleChanceDenominator);
         this.ENABLE_ORGAN_BOX = this.data.storage.enableOrganBox;
         this.ENABLE_ORGAN_FRIDGE = this.data.storage.enableOrganFridge;
         this.ENABLE_ORGAN_FREEZER = this.data.storage.enableOrganFreezer;
@@ -474,7 +595,11 @@ public final class CCConfig {
         this.ORGAN_FRIDGE_PRESERVATION_RATE = this.data.preservation.fridgeRate;
         this.ORGAN_FREEZER_PRESERVATION_RATE = this.data.preservation.freezerRate;
         this.GT_FREEZER_PRESERVATION_RATE = this.data.preservation.gtFreezerRate;
+        this.FREEZER_SUSPENDS_PARASITES = this.data.preservation.freezerSuspendsParasites;
+        this.THAW_INTEGRITY_LOSS = this.data.preservation.thawIntegrityLoss;
+        this.STORAGE_CONTAMINATION_CHANCE = this.data.preservation.storageContaminationChance;
         this.SHOW_FRESHNESS_TOOLTIPS = this.data.preservation.showFreshnessTooltips;
+        this.SHOW_CONTAMINATION_TOOLTIPS = this.data.preservation.showContaminationTooltips;
         this.SHOW_OWNER_WARNINGS = this.data.preservation.showOwnerWarnings;
         this.RECONCILE_DROPPED_ITEMS = this.data.preservation.reconcileDroppedItems;
         this.RECONCILE_PLAYER_INVENTORIES = this.data.preservation.reconcilePlayerInventories;
@@ -518,5 +643,22 @@ public final class CCConfig {
         } catch (IllegalArgumentException ignored) {
             return UnsupportedEntityMode.UNOPENABLE;
         }
+    }
+
+    private static int sanitizeChestSlotCount(int rawSlots) {
+        int clamped = Math.max(9, rawSlots);
+        int remainder = clamped % 9;
+        return remainder == 0 ? clamped : clamped + (9 - remainder);
+    }
+
+    public boolean isParasiteEnabled(net.minecraft.util.ResourceLocation parasiteId) {
+        if (!this.ENABLE_PARASITES || parasiteId == null) {
+            return false;
+        }
+        Boolean enabled = this.PARASITE_TOGGLES.get(parasiteId.toString());
+        if (enabled == null) {
+            enabled = this.PARASITE_TOGGLES.get(parasiteId.getPath());
+        }
+        return enabled == null || enabled.booleanValue();
     }
 }

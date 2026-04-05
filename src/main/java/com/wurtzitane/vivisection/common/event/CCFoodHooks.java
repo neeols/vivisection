@@ -79,6 +79,7 @@ public final class CCFoodHooks {
             applyFoodStats(player, chestCavity, consumedStack, foodItem);
             applyDefinedFoodEffects(player, chestCavity, consumedStack);
             restoreRottenFoodHunger(player, chestCavity, consumedStack);
+            ParasiteUtil.onNutritionConsumed(player, chestCavity, consumedStack);
             if (tryParasiteInfection(player, chestCavity, consumedStack)) {
                 chestCavity.refreshOrganScores();
             }

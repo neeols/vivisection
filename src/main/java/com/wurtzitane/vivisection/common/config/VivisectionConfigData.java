@@ -2,7 +2,9 @@ package com.wurtzitane.vivisection.common.config;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public final class VivisectionConfigData {
 
@@ -16,6 +18,9 @@ public final class VivisectionConfigData {
     public StatusEffects statusEffects = new StatusEffects();
     public Loot loot = new Loot();
     public Recipes recipes = new Recipes();
+    public Enchantments enchantments = new Enchantments();
+    public Parasites parasites = new Parasites();
+    public Corpses corpses = new Corpses();
     public Storage storage = new Storage();
     public Preservation preservation = new Preservation();
     public Doctor doctor = new Doctor();
@@ -125,6 +130,61 @@ public final class VivisectionConfigData {
         public boolean enableVenomInfusion = true;
     }
 
+    public static final class Enchantments {
+        public boolean enableSurgicalRecoveryEffects = true;
+        public boolean enableTomophobiaDisruptionEffects = true;
+        public boolean enableMalpracticeDegradationEffects = true;
+        public boolean enableONegativeCompatibilityEffects = true;
+        public boolean enableONegativeStorageEffects = true;
+        public float surgicalContaminationReductionPerLevel = 0.10F;
+        public float surgicalDegradationReductionPerLevel = 0.10F;
+        public float surgicalFreshnessReductionPerLevel = 0.06F;
+        public int tomophobiaDurationTicks = 100;
+        public float tomophobiaJamChance = 0.25F;
+        public float tomophobiaCooldownMultiplier = 1.5F;
+        public float tomophobiaHealingMultiplier = 0.5F;
+        public float malpracticeContaminationBonus = 0.30F;
+        public float malpracticeDegradationFraction = 0.25F;
+        public float malpracticeParasiteTransferBonus = 0.20F;
+        public float malpracticeGrossYieldChance = 0.25F;
+        public float oNegativeFreshnessReductionPerLevel = 0.08F;
+        public float oNegativeContaminationReductionPerLevel = 0.10F;
+        public float oNegativeOrganBoxDecayReductionPerLevel = 0.20F;
+    }
+
+    public static final class Parasites {
+        public boolean enabled = true;
+        public boolean enableBasePack = true;
+        public boolean enableNaturalInfection = true;
+        public boolean enableSurgeryTransferInfection = true;
+        public boolean enableMigration = true;
+        public boolean enableHiddenParasites = true;
+        public boolean enableStorageBorneInfection = true;
+        public boolean enableCapacityPressure = true;
+        public List<String> entityAllowlist = new ArrayList<String>();
+        public List<String> entityBlocklist = new ArrayList<String>();
+        public Map<String, Boolean> parasiteToggles = new LinkedHashMap<String, Boolean>();
+    }
+
+    public static final class Corpses {
+        public boolean enabled = false;
+        public boolean enableRendering = true;
+        public boolean enableSpawning = true;
+        public boolean enableProcessing = true;
+        public boolean enableDissectingTable = true;
+        public boolean enableGregTechMachines = true;
+        public boolean enableRecipeGeneration = true;
+        public boolean autoGenerateEligibleEntities = true;
+        public int auxiliaryOutputSlots = 18;
+        public int tableProcessTicks = 40;
+        public int gtFreezerProcessTicks = 200;
+        public int gtDissectionProcessTicks = 120;
+        public int gtFreezerEuT = 120;
+        public int gtDissectionEuT = 480;
+        public int playerClavicleChanceNumerator = 1;
+        public int playerClavicleChanceDenominator = 100;
+    }
+
     public static final class Storage {
         public boolean enableOrganBox = true;
         public boolean enableOrganFridge = true;
@@ -158,7 +218,11 @@ public final class VivisectionConfigData {
         public float fridgeRate = 0.25F;
         public float freezerRate = 0.0F;
         public float gtFreezerRate = 0.0F;
+        public boolean freezerSuspendsParasites = true;
+        public float thawIntegrityLoss = 0.03F;
+        public float storageContaminationChance = 0.08F;
         public boolean showFreshnessTooltips = true;
+        public boolean showContaminationTooltips = true;
         public boolean showOwnerWarnings = true;
         public boolean reconcileDroppedItems = true;
         public boolean reconcilePlayerInventories = true;

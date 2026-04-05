@@ -1,5 +1,6 @@
 package com.wurtzitane.vivisection.common.item;
 
+import com.wurtzitane.vivisection.common.advancement.CCAdvancements;
 import com.wurtzitane.vivisection.common.chestcavity.ChestCavityEntityAccess;
 import com.wurtzitane.vivisection.common.chestcavity.ChestCavityInstance;
 import com.wurtzitane.vivisection.common.parasite.ParasiteUtil;
@@ -25,6 +26,7 @@ public final class AntiparasiticNeedleItem extends CCBaseItem {
             return true;
         }
         if (treat(target)) {
+            CCAdvancements.triggerAction(playerIn, CCAdvancements.ACTION_PARASITE_CURED);
             consume(stack, playerIn);
         }
         return true;
@@ -34,6 +36,7 @@ public final class AntiparasiticNeedleItem extends CCBaseItem {
     public ActionResult<ItemStack> onItemRightClick(World worldIn, EntityPlayer playerIn, EnumHand handIn) {
         ItemStack stack = playerIn.getHeldItem(handIn);
         if (!worldIn.isRemote && treat(playerIn)) {
+            CCAdvancements.triggerAction(playerIn, CCAdvancements.ACTION_PARASITE_CURED);
             consume(stack, playerIn);
         }
         return new ActionResult<ItemStack>(EnumActionResult.SUCCESS, stack);
@@ -41,7 +44,7 @@ public final class AntiparasiticNeedleItem extends CCBaseItem {
 
     private static boolean treat(EntityLivingBase target) {
         ChestCavityInstance chestCavity = ChestCavityEntityAccess.getOrCreate(target);
-        int cleared = ParasiteUtil.clearParasites(chestCavity);
+        int cleared = ParasiteUtil.treatWithNeedle(chestCavity);
         if (cleared > 0) {
             target.addPotionEffect(new PotionEffect(MobEffects.WEAKNESS, 20 * 8, 0, false, true));
             target.addPotionEffect(new PotionEffect(MobEffects.NAUSEA, 20 * 4, 0, false, true));

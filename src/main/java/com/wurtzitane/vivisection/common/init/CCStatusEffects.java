@@ -8,6 +8,7 @@ import com.wurtzitane.vivisection.common.potion.ImmunosuppressedStatusEffect;
 import com.wurtzitane.vivisection.common.potion.AnesthetizedStatusEffect;
 import com.wurtzitane.vivisection.common.potion.OrganRejectionStatusEffect;
 import com.wurtzitane.vivisection.common.potion.RuminatingStatusEffect;
+import com.wurtzitane.vivisection.common.potion.TomophobicShockStatusEffect;
 import com.wurtzitane.vivisection.common.potion.WaterVulnerabilityStatusEffect;
 import net.minecraft.potion.Potion;
 
@@ -34,6 +35,7 @@ public final class CCStatusEffects {
     public static final Potion RUMINATING = register("ruminating", new RuminatingStatusEffect());
     public static final Potion SHULKER_BULLET_COOLDOWN = register("shulker_bullet_cooldown", new CooldownStatusEffect());
     public static final Potion SILK_COOLDOWN = register("silk_cooldown", new CooldownStatusEffect());
+    public static final Potion TOMOPHOBIC_SHOCK = register("tomophobic_shock", new TomophobicShockStatusEffect());
     public static final Potion VENOM_COOLDOWN = register("venom_cooldown", new CooldownStatusEffect());
     public static final Potion WATER_VULNERABILITY = register("water_vulnerability", new WaterVulnerabilityStatusEffect());
 

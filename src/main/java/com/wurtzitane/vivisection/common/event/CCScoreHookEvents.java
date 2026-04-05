@@ -6,7 +6,9 @@ import com.wurtzitane.vivisection.common.chestcavity.ChestCavityInstance;
 import com.wurtzitane.vivisection.common.chestcavity.CCOrganPowerRuntime;
 import com.wurtzitane.vivisection.common.chestcavity.ChestCavityUtil;
 import com.wurtzitane.vivisection.common.config.CCConfig;
+import com.wurtzitane.vivisection.common.enchantment.CCEnchantmentUtil;
 import com.wurtzitane.vivisection.common.init.CCStatusEffects;
+import com.wurtzitane.vivisection.common.parasite.ParasiteUtil;
 import com.wurtzitane.vivisection.common.util.CCOrganUtil;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
@@ -15,6 +17,7 @@ import net.minecraft.potion.PotionEffect;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraftforge.event.entity.living.LivingHealEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -64,6 +67,9 @@ public final class CCScoreHookEvents {
                 event.getAmount()
             )
         );
+        if (!event.getSource().isProjectile() && event.getSource().getImmediateSource() == attacker) {
+            CCEnchantmentUtil.tryApplyTomophobiaOnHit(attacker, event.getEntityLiving(), attacker.getHeldItemMainhand());
+        }
     }
 
     private static void applyImmunosuppressedBacklash(LivingHurtEvent event) {
@@ -97,6 +103,16 @@ public final class CCScoreHookEvents {
     }
 
     @SubscribeEvent
+    public static void onLivingHeal(LivingHealEvent event) {
+        if (event.getEntityLiving().world.isRemote || event.getAmount() <= 0.0F) {
+            return;
+        }
+        ChestCavityInstance chestCavity = ChestCavityEntityAccess.getOrCreate(event.getEntityLiving());
+        float amount = ParasiteUtil.applyHealingInterference(event.getEntityLiving(), chestCavity, event.getAmount());
+        event.setAmount(CCEnchantmentUtil.applyTomophobiaHealingSuppression(event.getEntityLiving(), amount));
+    }
+
+    @SubscribeEvent
     public static void onLivingJump(LivingEvent.LivingJumpEvent event) {
         ChestCavityInstance chestCavity = ChestCavityEntityAccess.getOrCreate(event.getEntityLiving());
 
@@ -110,6 +126,7 @@ public final class CCScoreHookEvents {
 
         float adjustedSpeed = ChestCavityUtil.applyNervesToMining(chestCavity, event.getNewSpeed());
         adjustedSpeed = CCOrganPowerRuntime.applyBreakSpeed(event.getEntityPlayer(), chestCavity, adjustedSpeed);
+        adjustedSpeed = CCEnchantmentUtil.applyTomophobiaMiningPenalty(event.getEntityPlayer(), adjustedSpeed);
         event.setNewSpeed(adjustedSpeed);
     }
 }

@@ -1,0 +1,28 @@
+{
+  "parent": "vivisection:surgery/operate",
+  "display": {
+    "icon": {
+      "item": "vivisection:heart"
+    },
+    "title": {
+      "translate": "advancements.vivisection.surgery.implant_organ.title"
+    },
+    "description": {
+      "translate": "advancements.vivisection.surgery.implant_organ.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false,
+    "x": -2.0,
+    "y": 3.0
+  },
+  "criteria": {
+    "implanted": {
+      "trigger": "vivisection:action",
+      "conditions": {
+        "action": "vivisection:organ_implanted"
+      }
+    }
+  }
+}

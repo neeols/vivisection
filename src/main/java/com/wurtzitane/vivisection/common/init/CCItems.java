@@ -6,8 +6,13 @@ import com.wurtzitane.vivisection.common.item.CCCleaverItem;
 import com.wurtzitane.vivisection.common.item.CCFoodDefinition;
 import com.wurtzitane.vivisection.common.item.CCFoodItem;
 import com.wurtzitane.vivisection.common.item.ChestAugmentItem;
+import com.wurtzitane.vivisection.common.item.ChestCavityIdentifierItem;
+import com.wurtzitane.vivisection.common.item.ChestCavityIdentifierVariant;
+import com.wurtzitane.vivisection.common.item.ChestKeyItem;
 import com.wurtzitane.vivisection.common.item.ChestOpenerItem;
+import com.wurtzitane.vivisection.common.item.ClavicleItem;
 import com.wurtzitane.vivisection.common.item.CreeperAppendixItem;
+import com.wurtzitane.vivisection.common.item.CorpseItem;
 import com.wurtzitane.vivisection.common.item.DetoxTeaItem;
 import com.wurtzitane.vivisection.common.item.ImmunosuppressantItem;
 import com.wurtzitane.vivisection.common.item.AnesthesiaNeedleItem;
@@ -31,27 +36,47 @@ public final class CCItems {
 
     public static final ChestOpenerItem CHEST_OPENER = register(
         "chest_opener",
-        configure(new ChestOpenerItem(), CreativeTabs.TOOLS)
+        configure(new ChestOpenerItem(), CCCreativeTabs.ORGANS)
+    );
+    public static final Item CHEST_CAVITY_IDENTIFIER = register(
+        "chest_cavity_identifier",
+        configure(new ChestCavityIdentifierItem(ChestCavityIdentifierVariant.NORMAL), CCCreativeTabs.ORGANS)
+    );
+    public static final Item LUMINOUS_CHEST_CAVITY_IDENTIFIER = register(
+        "luminous_chest_cavity_identifier",
+        configure(new ChestCavityIdentifierItem(ChestCavityIdentifierVariant.LUMINOUS), CCCreativeTabs.ORGANS)
+    );
+    public static final Item CHEST_KEY = register(
+        "chest_lock",
+        configure(new ChestKeyItem(), CCCreativeTabs.ORGANS)
+    );
+    public static final Item CORPSE = register(
+        "corpse",
+        configure(new CorpseItem(), CCCreativeTabs.ORGANS)
+    );
+    public static final Item CLAVICLE = register(
+        "clavicle",
+        configure(new ClavicleItem(), CCCreativeTabs.ORGANS)
     );
     public static final ItemSword WOODEN_CLEAVER = register(
         "wooden_cleaver",
-        configure(new CCCleaverItem(Item.ToolMaterial.WOOD), CreativeTabs.COMBAT)
+        configure(new CCCleaverItem(Item.ToolMaterial.WOOD), net.minecraft.creativetab.CreativeTabs.COMBAT)
     );
     public static final ItemSword STONE_CLEAVER = register(
         "stone_cleaver",
-        configure(new CCCleaverItem(Item.ToolMaterial.STONE), CreativeTabs.COMBAT)
+        configure(new CCCleaverItem(Item.ToolMaterial.STONE), net.minecraft.creativetab.CreativeTabs.COMBAT)
     );
     public static final ItemSword GOLD_CLEAVER = register(
         "gold_cleaver",
-        configure(new CCCleaverItem(Item.ToolMaterial.GOLD), CreativeTabs.COMBAT)
+        configure(new CCCleaverItem(Item.ToolMaterial.GOLD), net.minecraft.creativetab.CreativeTabs.COMBAT)
     );
     public static final ItemSword IRON_CLEAVER = register(
         "iron_cleaver",
-        configure(new CCCleaverItem(Item.ToolMaterial.IRON), CreativeTabs.COMBAT)
+        configure(new CCCleaverItem(Item.ToolMaterial.IRON), net.minecraft.creativetab.CreativeTabs.COMBAT)
     );
     public static final ItemSword DIAMOND_CLEAVER = register(
         "diamond_cleaver",
-        configure(new CCCleaverItem(Item.ToolMaterial.DIAMOND), CreativeTabs.COMBAT)
+        configure(new CCCleaverItem(Item.ToolMaterial.DIAMOND), net.minecraft.creativetab.CreativeTabs.COMBAT)
     );
     public static final Item HUMAN_APPENDIX = register("appendix", foodItem(CCFoodComponents.RAW_HUMAN_ORGAN_MEAT_FOOD_COMPONENT, 1, CCCreativeTabs.ORGANS));
     public static final Item HUMAN_HEART = register("heart", foodItem(CCFoodComponents.RAW_HUMAN_ORGAN_MEAT_FOOD_COMPONENT, 1, CCCreativeTabs.ORGANS));
@@ -174,7 +199,7 @@ public final class CCItems {
     public static final Item GOLEM_CORE = register("golem_core", item(1, CCCreativeTabs.ORGANS));
     public static final Item INNER_FURNACE = register("inner_furnace", item(1, CCCreativeTabs.ORGANS));
     public static final Item PISTON_MUSCLE = register("piston_muscle", item(16, CCCreativeTabs.ORGANS));
-    public static final Item IRON_SCRAP = register("iron_scrap", item(64, CreativeTabs.MATERIALS));
+    public static final Item IRON_SCRAP = register("iron_scrap", item(64, net.minecraft.creativetab.CreativeTabs.MATERIALS));
     public static final Item SALTWATER_HEART = register("saltwater_heart", item(1, CCCreativeTabs.ORGANS));
     public static final Item SALTWATER_LUNG = register("saltwater_lung", item(1, CCCreativeTabs.ORGANS));
     public static final Item SALTWATER_MUSCLE = register("saltwater_muscle", item(16, CCCreativeTabs.ORGANS));
@@ -184,7 +209,7 @@ public final class CCItems {
     );
     public static final Item SHIFTING_LEAVES = register("shifting_leaves", item(16, CCCreativeTabs.ORGANS));
     public static final Item SHULKER_SPLEEN = register("shulker_spleen", item(1, CCCreativeTabs.ORGANS));
-    public static final Item SAUSAGE_SKIN = register("sausage_skin", item(64, CreativeTabs.MISC));
+    public static final Item SAUSAGE_SKIN = register("sausage_skin", item(64, net.minecraft.creativetab.CreativeTabs.MISC));
     public static final Item MINI_SAUSAGE_SKIN = register("mini_sausage_skin", item(64, null));
     public static final Item BURNT_MEAT_CHUNK = register("burnt_meat_chunk", foodItem(CCFoodComponents.BURNT_MEAT_CHUNK_COMPONENT, 64, null));
     public static final Item RAW_ORGAN_MEAT = register("raw_organ_meat", foodItem(CCFoodComponents.RAW_ORGAN_MEAT_FOOD_COMPONENT, 64, null));
@@ -286,7 +311,13 @@ public final class CCItems {
 
     public static void registerModels() {
         for (Item item : ALL_ITEMS) {
-            ModelLoader.setCustomModelResourceLocation(item, 0, new ModelResourceLocation(item.getRegistryName(), "inventory"));
+            ModelLoader.setCustomModelResourceLocation(
+                item,
+                0,
+                item == CHEST_KEY
+                    ? new ModelResourceLocation(Tags.MOD_ID + ":chest_key", "inventory")
+                    : new ModelResourceLocation(item.getRegistryName(), "inventory")
+            );
         }
     }
 

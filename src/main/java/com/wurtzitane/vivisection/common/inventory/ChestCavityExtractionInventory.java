@@ -1,6 +1,8 @@
 package com.wurtzitane.vivisection.common.inventory;
 
 import com.wurtzitane.vivisection.common.chestcavity.ChestCavityInstance;
+import com.wurtzitane.vivisection.common.enchantment.BiologicalOutcomeContext;
+import com.wurtzitane.vivisection.common.enchantment.CCEnchantmentUtil;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.inventory.Container;
@@ -10,16 +12,30 @@ import net.minecraft.world.IInteractionObject;
 
 import java.util.Arrays;
 
+import javax.annotation.Nullable;
+
 public final class ChestCavityExtractionInventory extends InventoryBasic implements IInteractionObject {
 
     public static final int SIZE = 9;
 
     private final ChestCavityInstance instance;
+    private final BiologicalOutcomeContext outcomeContext;
     private final int[] sourceSlots = new int[SIZE];
+    @Nullable
+    private Boolean clientLockedOverride;
 
     public ChestCavityExtractionInventory(ChestCavityInstance instance, String displayName) {
+        this(instance, displayName, BiologicalOutcomeContext.EMPTY);
+    }
+
+    public ChestCavityExtractionInventory(
+        ChestCavityInstance instance,
+        String displayName,
+        BiologicalOutcomeContext outcomeContext
+    ) {
         super("container.vivisection.chest_cavity_extraction", false, SIZE);
         this.instance = instance;
+        this.outcomeContext = outcomeContext == null ? BiologicalOutcomeContext.EMPTY : outcomeContext;
         this.setCustomName(displayName);
         Arrays.fill(this.sourceSlots, -1);
         rebuild();
@@ -45,6 +61,9 @@ public final class ChestCavityExtractionInventory extends InventoryBasic impleme
 
     @Override
     public ItemStack removeStackFromSlot(int index) {
+        if (instance.isChestLocked()) {
+            return ItemStack.EMPTY;
+        }
         int sourceSlot = sourceSlot(index);
         if (sourceSlot < 0) {
             return ItemStack.EMPTY;
@@ -53,6 +72,12 @@ public final class ChestCavityExtractionInventory extends InventoryBasic impleme
         sourceSlots[index] = -1;
         super.setInventorySlotContents(index, ItemStack.EMPTY);
         if (!removed.isEmpty()) {
+            removed = CCEnchantmentUtil.applyRecoveryOutcome(
+                this.outcomeContext,
+                removed,
+                this.instance.getOwner().world,
+                this.instance.getOwner().getRNG()
+            );
             markDirty();
         }
         return removed;
@@ -74,6 +99,16 @@ public final class ChestCavityExtractionInventory extends InventoryBasic impleme
     @Override
     public boolean isItemValidForSlot(int index, ItemStack stack) {
         return false;
+    }
+
+    public boolean isLocked() {
+        return clientLockedOverride != null
+            ? clientLockedOverride.booleanValue()
+            : instance.isChestLocked();
+    }
+
+    public void setClientLockedOverride(@Nullable Boolean clientLockedOverride) {
+        this.clientLockedOverride = clientLockedOverride;
     }
 
     @Override

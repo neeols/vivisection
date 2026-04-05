@@ -1,0 +1,35 @@
+{
+  "behavior": "hooklung",
+  "host_tags": [
+    "chestcavity:respiratory",
+    "chestcavity:chest_support",
+    "chestcavity:aquatic"
+  ],
+  "preferred_host_tags": [
+    "chestcavity:respiratory",
+    "chestcavity:aquatic"
+  ],
+  "infection_source_tags": [
+    "chestcavity:rotten_food",
+    "chestcavity:raw_fish"
+  ],
+  "move_interval": 220,
+  "per_host_limit": 1,
+  "hidden_until_stage": 1,
+  "base_growth": 0.012,
+  "stage_one_progress": 0.2,
+  "stage_two_progress": 0.4,
+  "stage_three_progress": 0.7,
+  "terminal_progress": 1.0,
+  "needle_reduction": 0.55,
+  "detox_reduction": 0.15,
+  "score_modifiers": [
+    {"id":"chestcavity:breath_capacity","value":-0.35},
+    {"id":"chestcavity:breath_recovery","value":-0.35},
+    {"id":"chestcavity:endurance","value":-0.25},
+    {"id":"chestcavity:swim_speed","value":-0.15}
+  ],
+  "power_modifiers": [
+    {"id":"chestcavity:funnel_propulsion","value":-0.2}
+  ]
+}

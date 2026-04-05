@@ -1,0 +1,31 @@
+{
+  "behavior": "leechheart",
+  "host_tags": [
+    "chestcavity:circulatory",
+    "chestcavity:blood"
+  ],
+  "preferred_host_tags": [
+    "chestcavity:heart",
+    "chestcavity:circulatory"
+  ],
+  "infection_source_tags": [
+    "chestcavity:rotten_food",
+    "chestcavity:raw_meat"
+  ],
+  "move_interval": 320,
+  "per_host_limit": 1,
+  "hidden_until_stage": 1,
+  "base_growth": 0.01,
+  "stage_one_progress": 0.2,
+  "stage_two_progress": 0.45,
+  "stage_three_progress": 0.78,
+  "terminal_progress": 1.0,
+  "needle_reduction": 0.45,
+  "detox_reduction": 0.05,
+  "immunosuppressant_growth": 0.08,
+  "score_modifiers": [
+    {"id":"chestcavity:health","value":-0.2},
+    {"id":"chestcavity:metabolism","value":-0.1},
+    {"id":"chestcavity:strength","value":-0.1}
+  ]
+}

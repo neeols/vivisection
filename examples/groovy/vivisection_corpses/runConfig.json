@@ -1,0 +1,21 @@
+{
+  "packName": "Vivisection Corpse Example",
+  "packId": "vivisection_corpses",
+  "version": "1.0.0",
+  "debug": true,
+  "classes": {
+    "preInit": [],
+    "postInit": []
+  },
+  "loaders": {
+    "preInit": [
+      "preInit/"
+    ],
+    "postInit": []
+  },
+  "packmode": {
+    "values": [],
+    "default": "",
+    "integratePackmodeMod": false
+  }
+}

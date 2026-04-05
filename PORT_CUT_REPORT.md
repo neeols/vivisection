@@ -2,6 +2,12 @@
 
 for the retained 1.12.2 data layer.
 
+## Advancement Clarification
+
+- Advancements are no longer a retired feature category in this port.
+- Vivisection now ships a real 1.12 asset-backed advancement tree from `src/main/resources/assets/vivisection/advancements/**`.
+- What remains intentionally cut is modern datapack-style live-reload advancement handling, not the concept of player progression itself.
+
 ## Kept counts
 
 - organs: 142

@@ -1,5 +1,6 @@
 package com.wurtzitane.vivisection.common.block;
 
+import com.wurtzitane.vivisection.common.advancement.CCAdvancements;
 import com.wurtzitane.vivisection.common.config.CCConfig;
 import com.wurtzitane.vivisection.common.storage.TileEntityMedicalStorage;
 import net.minecraft.block.Block;
@@ -46,7 +47,9 @@ public abstract class BlockMedicalStorage extends BlockContainer {
         }
         TileEntity tileEntity = worldIn.getTileEntity(pos);
         if (tileEntity instanceof TileEntityMedicalStorage) {
-            playerIn.displayGUIChest((TileEntityMedicalStorage) tileEntity);
+            TileEntityMedicalStorage storage = (TileEntityMedicalStorage) tileEntity;
+            CCAdvancements.onStorageAccess(playerIn, storage.getMedicalStorageTier(), storage);
+            playerIn.displayGUIChest(storage);
             return true;
         }
         return false;

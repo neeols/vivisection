@@ -1,0 +1,33 @@
+{
+  "behavior": "nerve_mite",
+  "host_tags": [
+    "chestcavity:nervous",
+    "chestcavity:precision"
+  ],
+  "preferred_host_tags": [
+    "chestcavity:nervous",
+    "chestcavity:precision"
+  ],
+  "infection_source_tags": [
+    "chestcavity:rotten_food",
+    "chestcavity:raw_meat"
+  ],
+  "move_interval": 300,
+  "per_host_limit": 1,
+  "hidden_until_stage": 1,
+  "base_growth": 0.011,
+  "stage_one_progress": 0.18,
+  "stage_two_progress": 0.43,
+  "stage_three_progress": 0.74,
+  "terminal_progress": 1.0,
+  "needle_reduction": 0.55,
+  "detox_reduction": 0.1,
+  "score_modifiers": [
+    {"id":"chestcavity:nerves","value":-0.4}
+  ],
+  "power_modifiers": [
+    {"id":"chestcavity:funnel_propulsion","value":-0.15},
+    {"id":"chestcavity:abyssal_gaze","value":-0.15},
+    {"id":"chestcavity:pickup_range","value":-0.1}
+  ]
+}

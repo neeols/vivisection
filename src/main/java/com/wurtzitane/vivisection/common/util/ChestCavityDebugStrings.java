@@ -2,6 +2,8 @@ package com.wurtzitane.vivisection.common.util;
 
 import com.wurtzitane.vivisection.common.chestcavity.ChestCavityInstance;
 import com.wurtzitane.vivisection.common.chestcavity.ChestCavityResolution;
+import com.wurtzitane.vivisection.common.chestcavity.ChestCavityDisplaySnapshot;
+import com.wurtzitane.vivisection.common.chestcavity.ChestCavityUtil;
 import com.wurtzitane.vivisection.common.parasite.ParasiteUtil;
 import net.minecraft.util.ResourceLocation;
 
@@ -22,12 +24,23 @@ public final class ChestCavityDebugStrings {
     }
 
     public static String formatScores(ChestCavityInstance chestCavity) {
+        ChestCavityDisplaySnapshot snapshot = ChestCavityUtil.buildDisplaySnapshot(chestCavity);
         StringBuilder builder = new StringBuilder();
         builder.append(chestCavity.getOwner().getName())
             .append(" entity=")
             .append(chestCavity.getResolution().getEntityId())
             .append(" type=")
             .append(chestCavity.getChestCavityTypeId())
+            .append(" cavityName=")
+            .append(snapshot.getEffectiveDisplayName())
+            .append(" label=")
+            .append(snapshot.hasCustomLabel() ? "custom" : "default")
+            .append(" access=")
+            .append(snapshot.isChestLocked() ? "locked" : "editable")
+            .append(" lockState=")
+            .append(chestCavity.getChestLockState())
+            .append(" author=")
+            .append(formatAuthor(snapshot))
             .append(" opened=")
             .append(chestCavity.isOpened())
             .append(" activeSlots=")
@@ -38,6 +51,8 @@ public final class ChestCavityDebugStrings {
             .append(ParasiteUtil.countParasites(chestCavity.getInventory(), true))
             .append(" augment=")
             .append(chestCavity.getEquipmentAugmentId() == null ? "<none>" : chestCavity.getEquipmentAugmentId())
+            .append(" revision=")
+            .append(chestCavity.getMetadataRevision())
             .append(" resolution=")
             .append(chestCavity.getResolution().getKind())
             .append(" scores=");
@@ -65,6 +80,7 @@ public final class ChestCavityDebugStrings {
 
     public static String formatDiagnosis(ChestCavityInstance chestCavity) {
         ChestCavityResolution resolution = chestCavity.getResolution();
+        ChestCavityDisplaySnapshot snapshot = ChestCavityUtil.buildDisplaySnapshot(chestCavity);
         StringBuilder builder = new StringBuilder();
         builder.append(chestCavity.getOwner().getName())
             .append(" entity=")
@@ -73,6 +89,16 @@ public final class ChestCavityDebugStrings {
             .append(resolution.getAssignmentTypeId() == null ? "<none>" : resolution.getAssignmentTypeId())
             .append(" type=")
             .append(chestCavity.getChestCavityTypeId())
+            .append(" cavityName=")
+            .append(snapshot.getEffectiveDisplayName())
+            .append(" label=")
+            .append(snapshot.hasCustomLabel() ? "custom" : "default")
+            .append(" access=")
+            .append(snapshot.isChestLocked() ? "locked" : "editable")
+            .append(" lockState=")
+            .append(chestCavity.getChestLockState())
+            .append(" author=")
+            .append(formatAuthor(snapshot))
             .append(" resolution=")
             .append(resolution.getKind())
             .append(" fallbackMode=")
@@ -86,7 +112,21 @@ public final class ChestCavityDebugStrings {
             .append(" parasites=")
             .append(ParasiteUtil.summarizeParasites(chestCavity.getInventory(), true))
             .append(" opened=")
-            .append(chestCavity.isOpened());
+            .append(chestCavity.isOpened())
+            .append(" revision=")
+            .append(chestCavity.getMetadataRevision());
         return builder.toString();
+    }
+
+    private static String formatAuthor(ChestCavityDisplaySnapshot snapshot) {
+        switch (snapshot.getLabelAuthorState()) {
+            case REVEALED:
+                return snapshot.getLabelAuthorName();
+            case CONCEALED:
+                return "<concealed>";
+            case NONE:
+            default:
+                return "<none>";
+        }
     }
 }

@@ -29,7 +29,7 @@ public class MalpracticeCurseEnchantment extends Enchantment {
 
     @Override
     public boolean canApply(ItemStack stack) {
-        return true;
+        return CCEnchantmentUtil.isMalpracticeApplicable(stack);
     }
 
     @Override
@@ -39,7 +39,9 @@ public class MalpracticeCurseEnchantment extends Enchantment {
 
     @Override
     protected boolean canApplyTogether(Enchantment other) {
-        return super.canApplyTogether(other) && other != CCEnchantments.TOMOPHOBIA;
+        return super.canApplyTogether(other)
+            && other != CCEnchantments.TOMOPHOBIA
+            && other != CCEnchantments.SURGICAL;
     }
 
     @Override

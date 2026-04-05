@@ -1,0 +1,36 @@
+{
+  "behavior": "frost_mold",
+  "host_tags": [
+    "chestcavity:soft_tissue",
+    "chestcavity:respiratory",
+    "chestcavity:digestive",
+    "chestcavity:aquatic"
+  ],
+  "preferred_host_tags": [
+    "chestcavity:soft_tissue",
+    "chestcavity:respiratory"
+  ],
+  "infection_source_tags": [
+    "chestcavity:rotten_food",
+    "chestcavity:raw_fish",
+    "chestcavity:raw_meat"
+  ],
+  "move_interval": 400,
+  "per_host_limit": 1,
+  "hidden_until_stage": 0,
+  "storage_borne": true,
+  "suspend_in_freezer": true,
+  "base_growth": 0.01,
+  "stage_one_progress": 0.2,
+  "stage_two_progress": 0.45,
+  "stage_three_progress": 0.75,
+  "terminal_progress": 1.0,
+  "needle_reduction": 0.4,
+  "detox_reduction": 0.2,
+  "detox_suppression_ticks": 600,
+  "score_modifiers": [
+    {"id":"chestcavity:health","value":-0.1},
+    {"id":"chestcavity:detoxification","value":-0.1},
+    {"id":"chestcavity:incompatibility","value":0.3}
+  ]
+}
