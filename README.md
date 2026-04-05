@@ -1,4 +1,8 @@
-# Vivisection
+
+<img width="1536" height="518" alt="vivisection_thumbnail_large" src="https://github.com/user-attachments/assets/86a049d7-5c20-42a3-aac0-de0edec515ba" />
+
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 Vivisection is a production-oriented Minecraft 1.12.2 Forge/Cleanroom port and extension of Chest Cavity for packs that want invasive biology, organ-driven gameplay, and data-driven customization.
 
@@ -21,51 +25,16 @@ The project is intentionally data-driven. Most gameplay-facing content lives und
 
 Vivisection is actively developed and buildable, but it is still an in-progress port/extension rather than a polished public release line. Some newer systems are build-verified and dedicated-server-verified before they are fully client-smoke-tested. See [`PORT_STATUS.md`](PORT_STATUS.md) for the current runtime truth, and [`PORT_SCOPE.md`](PORT_SCOPE.md) for what this repo is intentionally trying to ship.
 
-TODO: add public release/download instructions once release artifacts are published.
-
 ## Requirements
 
 - Minecraft `1.12.2`
 - A Forge/Cleanroom-compatible development environment
-- Gradle with toolchain downloads enabled, or a locally available Java 8 toolchain
 
 The project uses RetroFuturaGradle and is set up to provision the Java toolchain automatically when supported by your Gradle environment.
 
-## Quick Start
+## Examples
 
-### Build the project
-
-Windows PowerShell:
-
-```powershell
-.\gradlew.bat build
-```
-
-Linux/macOS:
-
-```bash
-./gradlew build
-```
-
-### Launch the dev client
-
-Windows PowerShell:
-
-```powershell
-.\gradlew.bat runClient
-```
-
-### Launch the dev server
-
-Windows PowerShell:
-
-```powershell
-.\gradlew.bat runServer
-```
-
-## Minimal Examples
-
-### Try an external data-pack overlay
+### An external data-pack overlay
 
 This example adds stock 1.12.2 entity assignments without changing code.
 
@@ -77,7 +46,7 @@ Copy-Item -Recurse .\examples\data_packs\vanilla_assignment_examples .\run\confi
 
 See [`examples/data_packs/vanilla_assignment_examples/README.md`](examples/data_packs/vanilla_assignment_examples/README.md) for what it changes.
 
-### Try the Groovy medical-storage example
+### Groovy medical-storage example
 
 This example mutates storage rules and registers sample doctor/preservation content through the Groovy bridge.
 
@@ -89,7 +58,7 @@ Copy-Item -Recurse .\examples\groovy\vivisection_medical_storage .\run\groovy\
 
 See [`examples/groovy/vivisection_medical_storage/README.md`](examples/groovy/vivisection_medical_storage/README.md) for details.
 
-## Architecture At A Glance
+## Architecture
 
 - [`src/main/java/com/wurtzitane/vivisection/`](src/main/java/com/wurtzitane/vivisection/)  
   Core Forge/Cleanroom code: chest cavities, items, events, networking, storage, preservation, compat, and client hooks.
@@ -125,3 +94,4 @@ Issues and pull requests are welcome. If you want to help, start with [`CONTRIBU
 ## License
 
 This repository includes an Apache 2.0 license: [`LICENSE`](LICENSE).
+
